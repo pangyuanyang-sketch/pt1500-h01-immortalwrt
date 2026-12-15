@@ -152,7 +152,7 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Run diy-part2.sh (override rtl9617c feed, sync latest sing-box, LAN IP, files)
+      - name: Run diy-part2.sh (override rtl9617c feed, sync latest sing-box & Argon, LAN IP, files)
         working-directory: immortalwrt
         env:
           REPO_ROOT: ${{ github.workspace }}
@@ -323,6 +323,7 @@ jobs:
             printf -- '- **默认管理地址**：`http://%s`（用户名 `root`，初始无密码，默认 Argon 中文主题）\n' "${LAN_IP}"
             printf -- '- **默认主机名**：`%s`\n' "${HOSTNAME}"
             printf -- '- **sing-box 版本 / 变体**：`v%s` (`%s`)\n' "${SINGBOX_RESOLVED_VERSION:-unknown}" "${SINGBOX_VARIANT}"
+            printf -- '- **Argon 主题版本**：`v%s` ([jerrykuku/luci-theme-argon](https://github.com/jerrykuku/luci-theme-argon))\n' "${ARGON_RESOLVED_VERSION:-unknown}"
             printf -- '- **IPTV v2 套件**：`%s`\n\n' "${ENABLE_IPTV}"
             cat << 'EOF'
           ### 内置核心功能

@@ -17,7 +17,7 @@
 | **透明代理** | `momo` + `luci-app-momo` + `sing-box` | 引入 [nikkinikki-org/OpenWrt-momo](https://github.com/nikkinikki-org/OpenWrt-momo)，配齐 fw4 nftables TPROXY/TUN 内核模块 |
 | **异地组网** | `zerotier` + `luci-app-zerotier` | 开箱即用的 ZeroTier 虚拟内网与 LuCI 管理界面 |
 | **拥塞控制** | `kmod-tcp-bbr` | 开机自动启用 BBR，优化路由器本机发起的 TCP 连接（如 sing-box 代理出站、ZeroTier） |
-| **界面与工具** | `luci-theme-argon`（含设置）、`default-settings-chn`、`luci-app-ttyd`、`luci-app-upnp` | 默认启用 Argon 中文界面、国内时区/NTP、网页终端与 UPnP |
+| **界面与工具** | `luci-theme-argon`（jerrykuku 原作者最新版，内置设置）、`default-settings-chn`、`luci-app-ttyd`、`luci-app-upnp` | 自动拉取 [jerrykuku/luci-theme-argon](https://github.com/jerrykuku/luci-theme-argon/releases) 最新正式版，默认启用 Argon 中文界面、国内时区/NTP、网页终端与 UPnP |
 
 > **关于 `sing-box` 版本与变体说明**：
 > - **自动合入原作者最新版**：编译时会自动同步 `immortalwrt/packages` 主线构建模板，并追踪 [SagerNet/sing-box](https://github.com/SagerNet/sing-box/releases) 最新正式版（`singbox_version=latest`），也可在触发页填入 `prerelease`（含测试版）、具体版本号（如 `1.14.9`）或 `feed`（保持源默认版本）。
@@ -63,5 +63,5 @@
 ├── files/etc/uci-defaults/                 # 固件内置首次启动脚本（默认切换 Argon 主题）
 └── scripts/
     ├── diy-part1.sh                        # feeds update 前置脚本（注入 momo 源）
-    └── diy-part2.sh                        # feeds install 后置脚本（更新 rtl9617c 包、IP/主机名/files）
+    └── diy-part2.sh                        # feeds install 后置脚本（更新 rtl9617c 包、同步最新 sing-box 与 Argon、IP/主机名/files）
 ```

@@ -101,7 +101,50 @@ sync_singbox_upstream() {
   [ -n "${GITHUB_ENV:-}" ] && echo "SINGBOX_RESOLVED_VERSION=${final_ver}" >> "${GITHUB_ENV}"
 }
 
+sync_argon_upstream() {
+  local argon_dir="feeds/luci/themes/luci-theme-argon"
+  local curl_auth=()
+  if [ -n "${GITHUB_TOKEN:-}" ]; then
+    curl_auth=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
+  fi
+
+  echo ">>> [diy-part2] 查询 jerrykuku/luci-theme-argon 原作者最新正式版 Release..."
+  local argon_tag=""
+  local api_json=""
+  api_json="$(curl -fsSL "${curl_auth[@]}" -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/jerrykuku/luci-theme-argon/releases/latest" || \
+    curl -fsSL -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/jerrykuku/luci-theme-argon/releases/latest" || true)"
+
+  if [ -n "${api_json}" ]; then
+    argon_tag="$(printf '%s' "${api_json}" | jq -r '.tag_name // empty')"
+  fi
+
+  local clone_ref="${argon_tag:-master}"
+  echo ">>> [diy-part2] 拉取 jerrykuku/luci-theme-argon (${clone_ref}) 覆盖 feed 版本..."
+  local tmp_argon_dir
+  tmp_argon_dir="$(mktemp -d)"
+  if git clone --depth=1 -b "${clone_ref}" \
+    https://github.com/jerrykuku/luci-theme-argon.git "${tmp_argon_dir}" && \
+    [ -f "${tmp_argon_dir}/Makefile" ]; then
+    rm -rf "${argon_dir}" feeds/luci/applications/luci-app-argon-config "${tmp_argon_dir}/.git"
+    mv "${tmp_argon_dir}" "${argon_dir}"
+    rm -rf tmp/.packageinfo tmp/.config-package.in
+    ./scripts/feeds install -f -p luci luci-theme-argon
+  else
+    rm -rf "${tmp_argon_dir}"
+    echo "::error::拉取 jerrykuku/luci-theme-argon (${clone_ref}) 失败"
+    exit 1
+  fi
+
+  local final_ver
+  final_ver="$(sed -n 's/^PKG_VERSION:=//p' "${argon_dir}/Makefile" | head -n1)"
+  echo ">>> [diy-part2] 最终将编译 jerrykuku/luci-theme-argon 版本: ${final_ver} (ref=${clone_ref})"
+  [ -n "${GITHUB_ENV:-}" ] && echo "ARGON_RESOLVED_VERSION=${final_ver}" >> "${GITHUB_ENV}"
+}
+
 sync_singbox_upstream
+sync_argon_upstream
 
 echo ">>> [diy-part2] 设定默认 LAN IP: ${LAN_IP}, 主机名: ${HOSTNAME}"
 if [ -n "${LAN_IP}" ] && [ "${LAN_IP}" != "192.168.1.1" ]; then
