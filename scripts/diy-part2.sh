@@ -6,6 +6,7 @@ REPO_ROOT="${REPO_ROOT:?REPO_ROOT env var is required}"
 LAN_IP="${LAN_IP:-192.168.1.1}"
 HOSTNAME="${HOSTNAME:-PT1500-H01}"
 SINGBOX_VERSION="${SINGBOX_VERSION:-latest}"
+BUILD_DATE_TAG="${BUILD_DATE:-$(date +%Y%m%d)}"
 
 echo ">>> [diy-part2] 使用 rtl9617c feed 覆盖主树内建 PON 包以获取最新版本..."
 ./scripts/feeds install -a -f -p rtl9617c
@@ -32,17 +33,21 @@ sync_singbox_upstream() {
     curl_auth=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
   fi
 
-  echo ">>> [diy-part2] 同步 immortalwrt/packages 主线 net/sing-box 打包目录（含 Makefile/files/patches）..."
+  echo ">>> [diy-part2] 同步 immortalwrt/packages 主线 net/sing-box 与 libs/libcronet（保证 full 版 ABI 匹配）..."
   local tmp_pkg_dir
   tmp_pkg_dir="$(mktemp -d)"
   if git clone --depth=1 --filter=blob:none --sparse -b master \
     https://github.com/immortalwrt/packages.git "${tmp_pkg_dir}" && \
-    git -C "${tmp_pkg_dir}" sparse-checkout set net/sing-box && \
+    git -C "${tmp_pkg_dir}" sparse-checkout set net/sing-box libs/libcronet && \
     [ -f "${tmp_pkg_dir}/net/sing-box/Makefile" ]; then
     rm -rf feeds/packages/net/sing-box
     cp -a "${tmp_pkg_dir}/net/sing-box" feeds/packages/net/sing-box
+    if [ -f "${tmp_pkg_dir}/libs/libcronet/Makefile" ]; then
+      rm -rf feeds/packages/libs/libcronet
+      cp -a "${tmp_pkg_dir}/libs/libcronet" feeds/packages/libs/libcronet
+    fi
   else
-    echo "::warning::Failed to sparse-checkout immortalwrt/packages master net/sing-box, keeping feed version"
+    echo "::warning::Failed to sparse-checkout immortalwrt/packages master net/sing-box & libs/libcronet, keeping feed version"
   fi
   rm -rf "${tmp_pkg_dir}"
 
@@ -91,9 +96,9 @@ sync_singbox_upstream() {
     sed -i "s|^PKG_HASH:=.*|PKG_HASH:=${target_hash}|" "${mk}"
   fi
 
-  # 清理包索引缓存并刷新 packages/sing-box 链接，确保 OpenWrt 重新解析更新后的 Makefile
+  # 清理包索引缓存并刷新 packages 链接，确保 OpenWrt 重新解析更新后的 Makefile
   rm -rf tmp/.packageinfo tmp/.config-package.in
-  ./scripts/feeds install -f -p packages sing-box
+  ./scripts/feeds install -f -p packages sing-box libcronet
 
   local final_ver
   final_ver="$(sed -n 's/^PKG_VERSION:=//p' "${mk}" | head -n1)"
@@ -129,6 +134,12 @@ sync_argon_upstream() {
     [ -f "${tmp_argon_dir}/Makefile" ]; then
     rm -rf "${argon_dir}" feeds/luci/applications/luci-app-argon-config "${tmp_argon_dir}/.git"
     mv "${tmp_argon_dir}" "${argon_dir}"
+
+    # 保持 Argon 默认关闭在线壁纸，避免首次无网启动拉取壁纸卡顿
+    if [ -f "${argon_dir}/root/etc/config/argon" ]; then
+      sed -i "s/online_wallpaper '.*'/online_wallpaper 'none'/g" "${argon_dir}/root/etc/config/argon"
+    fi
+
     rm -rf tmp/.packageinfo tmp/.config-package.in
     ./scripts/feeds install -f -p luci luci-theme-argon
   else
@@ -143,12 +154,76 @@ sync_argon_upstream() {
   [ -n "${GITHUB_ENV:-}" ] && echo "ARGON_RESOLVED_VERSION=${final_ver}" >> "${GITHUB_ENV}"
 }
 
+apply_package_fixes() {
+  echo ">>> [diy-part2] 应用已知上游包稳定性补丁..."
+
+  # 1. 修复 ttyd 1.7.7 在 libwebsockets 5.1.0 下启动后立即退出的问题 (openwrt/packages#31418)
+  local ttyd_dir="feeds/packages/utils/ttyd"
+  if [ -f "${ttyd_dir}/Makefile" ] && grep -Eq '^PKG_VERSION:=1\.7\.7[[:space:]]*$' "${ttyd_dir}/Makefile"; then
+    if [ ! -d "${ttyd_dir}/patches" ] || ! grep -rq 'uv_run' "${ttyd_dir}/patches"; then
+      mkdir -p "${ttyd_dir}/patches"
+      cat > "${ttyd_dir}/patches/999-fix-libwebsockets-5.1-uv-loop.patch" << 'EOF'
+--- a/src/server.c
++++ b/src/server.c
+@@ -610,7 +610,7 @@ int main(int argc, char **argv) {
+     uv_signal_start(&signals[i], signal_cb, sig_nums[i]);
+   }
+ 
+-  lws_service(context, 0);
++  uv_run(server->loop, UV_RUN_DEFAULT);
+ 
+   for (int i = 0; i < sig_count; i++) {
+     uv_signal_stop(&signals[i]);
+EOF
+      echo ">>> [fix] Applied ttyd 1.7.7 libwebsockets 5.1 uv_run patch."
+    fi
+  fi
+
+  # 2. 关闭 GnuTLS 的 TPM2 自动探测，避免引入未声明的 TSS2 依赖
+  local gnutls_mk="feeds/packages/libs/gnutls/Makefile"
+  if [ -f "${gnutls_mk}" ] && ! grep -q -- '--without-tpm2' "${gnutls_mk}"; then
+    sed -i '/package\.mk/a CONFIGURE_ARGS += --without-tpm2' "${gnutls_mk}"
+    echo ">>> [fix] Disabled TPM2 auto-detection in gnutls."
+  fi
+
+  # 3. 守卫式兼容修复：防止未来上游升级 miniupnpd >= 2.3.12 时 musl 下调用 arc4random_uniform 编不过
+  local miniupnpd_mk="feeds/packages/net/miniupnpd/Makefile"
+  if [ -f "${miniupnpd_mk}" ] && grep -Eq '^PKG_VERSION:=2\.3\.12' "${miniupnpd_mk}" && \
+     ! grep -q 'arc4random_uniform' "${miniupnpd_mk}" && grep -q 'Build/Prepare/Default' "${miniupnpd_mk}"; then
+    awk '
+      { print }
+      /\$\(call Build\/Prepare\/Default\)/ && !done {
+        print "\t[ ! -f $(PKG_BUILD_DIR)/miniupnpd/natpmp.c ] || $(SED) '\''s/arc4random_uniform(16384)/(unsigned short)((unsigned long)random() % 16384)/g'\'' $(PKG_BUILD_DIR)/miniupnpd/natpmp.c"
+        done = 1
+      }
+    ' "${miniupnpd_mk}" > "${miniupnpd_mk}.tmp" && mv -f "${miniupnpd_mk}.tmp" "${miniupnpd_mk}"
+    echo ">>> [fix] Applied miniupnpd 2.3.12 musl arc4random_uniform patch."
+  fi
+
+  # 4. 移除自编固件不适用的 attendedsysupgrade，并将默认主题映射为 argon
+  if [ -d "feeds/luci/collections" ]; then
+    find feeds/luci/collections -type f -name "Makefile" -exec sed -i '/attendedsysupgrade/d' {} +
+    find feeds/luci/collections -type f -name "Makefile" -exec sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' {} +
+  fi
+
+  # 5. 在 LuCI 系统概览页注入编译日期标识
+  if [ -d "feeds/luci/modules/luci-mod-status" ]; then
+    find feeds/luci/modules/luci-mod-status -type f -name "10_system.js" \
+      -exec sed -i "s/(\(luciversion || ''\))/(\1) + (' \/ ${HOSTNAME}-${BUILD_DATE_TAG}')/g" {} +
+  fi
+}
+
 sync_singbox_upstream
 sync_argon_upstream
+apply_package_fixes
 
 echo ">>> [diy-part2] 设定默认 LAN IP: ${LAN_IP}, 主机名: ${HOSTNAME}"
 if [ -n "${LAN_IP}" ] && [ "${LAN_IP}" != "192.168.1.1" ]; then
   sed -i "s/192\.168\.1\.1/${LAN_IP}/g" package/base-files/files/bin/config_generate
+  if [ -d "feeds/luci/modules/luci-mod-system" ]; then
+    find feeds/luci/modules/luci-mod-system -type f -name "flash.js" \
+      -exec sed -i "s/192\.168\.[0-9]*\.[0-9]*/${LAN_IP}/g" {} +
+  fi
 fi
 
 if [ -n "${HOSTNAME}" ]; then
