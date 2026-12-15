@@ -1,0 +1,450 @@
+name: Build ImmortalWrt for Youhua PT1570-H10 (Wi-Fi)
+
+on:
+  workflow_dispatch:
+    inputs:
+      board_variant:
+        description: '运营商硬件变体（both=一次同时输出联通CU+电信CT；cu=仅联通版；ct=仅电信版，切勿混刷！）'
+        required: false
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - cu
+          - ct
+      lan_ip:
+        description: '默认 LAN 管理 IP（主路由推荐 192.168.1.1；纯桥接可改 192.168.100.1）'
+        required: false
+        default: '192.168.1.1'
+        type: string
+      hostname:
+        description: '默认设备主机名'
+        required: false
+        default: 'PT1570-H10'
+        type: string
+      singbox_version:
+        description: 'SagerNet/sing-box 版本（latest=原作者最新正式版，prerelease=含测试版，或填版本号如 1.14.9，feed=源默认版）'
+        required: false
+        default: 'latest'
+        type: string
+      singbox_variant:
+        description: 'sing-box 内核变体（full=全协议版；tiny=自定义精简版）'
+        required: false
+        default: 'full'
+        type: choice
+        options:
+          - full
+          - tiny
+      singbox_with_naive:
+        description: 'sing-box 是否启用 NaiveProxy 出站（需源码编译 Chromium libcronet，耗时额外增加 3-4 小时！）'
+        required: false
+        default: false
+        type: boolean
+      enable_iptv:
+        description: '是否额外内置 IPTV v2 硬件组播转单播套件 (luci-app-rtl9617c-iptv-v2)'
+        required: false
+        default: false
+        type: boolean
+      enable_ccache:
+        description: '是否启用 ccache（建议单次构建关闭以省磁盘空间）'
+        required: false
+        default: false
+        type: boolean
+      ssh_debug:
+        description: '启用 tmate SSH 在线连接（用于在编译前手动执行 make menuconfig 调包）'
+        required: false
+        default: false
+        type: boolean
+      publish_release:
+        description: '编译完成后自动发布到 GitHub Releases'
+        required: false
+        default: true
+        type: boolean
+
+  # 如需每周自动追更上游主线，取消下面注释即可（私有仓库注意免费 Actions 额度为 2000 分钟/月）
+  # schedule:
+  #   - cron: '0 21 * * 0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPO: https://github.com/crysister/rtl9617c-immortalwrt.git
+  UPSTREAM_BRANCH: master
+  TZ: Asia/Shanghai
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+
+    steps:
+      - name: Maximize runner disk space
+        uses: easimon/maximize-build-space@master
+        with:
+          root-reserve-mb: 6144
+          temp-reserve-mb: 256
+          swap-size-mb: 4096
+          remove-dotnet: 'true'
+          remove-android: 'true'
+          remove-haskell: 'true'
+          remove-codeql: 'true'
+          remove-docker-images: 'true'
+
+      - name: Checkout build repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies (ImmortalWrt + LLVM MIPS + Rust musl)
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo -E apt-get update -y
+          sudo -E apt-get install -y --no-install-recommends \
+            ack antlr3 autoconf automake autopoint binutils bison build-essential \
+            bzip2 ca-certificates ccache clang cmake cpio curl device-tree-compiler \
+            fakeroot file flex gawk gettext genisoimage gcc-multilib g++-multilib git \
+            gperf help2man intltool jq lib32gcc-s1 libc6-dev-i386 libdw-dev libelf-dev \
+            libglib2.0-dev libgmp3-dev libgnutls28-dev libltdl-dev libmpc-dev \
+            libmpfr-dev libncurses-dev libpython3-dev libreadline-dev libssl-dev \
+            libtool libyaml-dev lld llvm lrzsz nano ninja-build p7zip-full patch \
+            pkgconf python3 python3-pip python3-cryptography python3-docutils \
+            python3-ply python3-pyelftools python3-requests qemu-utils quilt re2c \
+            rsync scons sharutils squashfs-tools subversion swig texinfo unzip vim \
+            wget xxd zlib1g-dev zstd
+          sudo -E apt-get autoremove --purge -y
+          sudo -E apt-get clean
+          sudo timedatectl set-timezone "$TZ"
+
+          # 配置 Rust 工具链（rtl9617c-pon-control 编译 OMCI 静态库必需）
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          fi
+          export PATH="$HOME/.cargo/bin:$PATH"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          rustup target add aarch64-unknown-linux-musl
+
+          # 校验关键异构工具链（含 PE / WFO MIPS 裸机固件构建所需 LLVM）
+          echo ">>> Verifying host toolchains:"
+          clang --version | head -n 1
+          ld.lld --version | head -n 1
+          llvm-objcopy --version | head -n 1
+          llvm-objdump --version | head -n 1
+          rustc --version
+          cargo --version
+          rustup target list --installed | grep -q 'aarch64-unknown-linux-musl'
+          df -hT
+
+      - name: Clone upstream crysister/rtl9617c-immortalwrt
+        run: |
+          git clone --depth=1 -b "${UPSTREAM_BRANCH}" "${UPSTREAM_REPO}" immortalwrt
+          cd immortalwrt
+          UPSTREAM_SHA="$(git rev-parse --short=8 HEAD)"
+          UPSTREAM_FULL_SHA="$(git rev-parse HEAD)"
+          UPSTREAM_COMMIT_DATE="$(git show -s --format=%ci HEAD)"
+          UPSTREAM_COMMIT_MSG="$(git show -s --format=%s HEAD)"
+          BUILD_DATE="$(date +%Y%m%d-%H%M)"
+          {
+            echo "UPSTREAM_SHA=${UPSTREAM_SHA}"
+            echo "UPSTREAM_FULL_SHA=${UPSTREAM_FULL_SHA}"
+            echo "UPSTREAM_COMMIT_DATE=${UPSTREAM_COMMIT_DATE}"
+            echo "UPSTREAM_COMMIT_MSG=${UPSTREAM_COMMIT_MSG}"
+            echo "BUILD_DATE=${BUILD_DATE}"
+          } >> "$GITHUB_ENV"
+          echo "Upstream HEAD: ${UPSTREAM_SHA} (${UPSTREAM_COMMIT_DATE}) - ${UPSTREAM_COMMIT_MSG}"
+
+      - name: Run diy-part1.sh (configure feeds)
+        working-directory: immortalwrt
+        run: |
+          chmod +x "${GITHUB_WORKSPACE}/scripts/diy-part1.sh"
+          "${GITHUB_WORKSPACE}/scripts/diy-part1.sh"
+
+      - name: Update & install feeds
+        working-directory: immortalwrt
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Run diy-part2.sh (override rtl9617c feed, sync latest sing-box & Argon, patches)
+        working-directory: immortalwrt
+        env:
+          REPO_ROOT: ${{ github.workspace }}
+          LAN_IP: ${{ inputs.lan_ip || '192.168.1.1' }}
+          HOSTNAME: ${{ inputs.hostname || 'PT1570-H10' }}
+          SINGBOX_VERSION: ${{ inputs.singbox_version || 'latest' }}
+          SINGBOX_WITH_NAIVE: ${{ inputs.singbox_with_naive || 'false' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x "${GITHUB_WORKSPACE}/scripts/diy-part2.sh"
+          "${GITHUB_WORKSPACE}/scripts/diy-part2.sh"
+
+      - name: Load PT1570-H10 configuration and run defconfig
+        working-directory: immortalwrt
+        env:
+          BOARD_VARIANT: ${{ inputs.board_variant || 'both' }}
+          SINGBOX_VARIANT: ${{ inputs.singbox_variant || 'full' }}
+          ENABLE_IPTV: ${{ inputs.enable_iptv || 'false' }}
+          ENABLE_CCACHE: ${{ inputs.enable_ccache || 'false' }}
+        run: |
+          cp "${GITHUB_WORKSPACE}/configs/pt1570-h10.config" .config
+
+          if [ "${BOARD_VARIANT}" = "cu" ]; then
+            echo ">>> Targeting Youhua PT1570-H10-CU 2.5G (China Unicom) only"
+            sed -i '/^CONFIG_TARGET_MULTI_PROFILE=/d; /^# CONFIG_TARGET_ALL_PROFILES/d; /^# CONFIG_TARGET_PER_DEVICE_ROOTFS/d; /^CONFIG_TARGET_DEVICE_rtl9617c_generic_DEVICE_youhua_pt1570_h10_/d' .config
+            cat >> .config << 'EOF'
+          CONFIG_TARGET_rtl9617c_generic_DEVICE_youhua_pt1570_h10_cu_2p5g=y
+          EOF
+          elif [ "${BOARD_VARIANT}" = "ct" ]; then
+            echo ">>> Targeting Youhua PT1570-H10-CT 2.5G (China Telecom) only"
+            sed -i '/^CONFIG_TARGET_MULTI_PROFILE=/d; /^# CONFIG_TARGET_ALL_PROFILES/d; /^# CONFIG_TARGET_PER_DEVICE_ROOTFS/d; /^CONFIG_TARGET_DEVICE_rtl9617c_generic_DEVICE_youhua_pt1570_h10_/d' .config
+            cat >> .config << 'EOF'
+          CONFIG_TARGET_rtl9617c_generic_DEVICE_youhua_pt1570_h10_ct_2p5g=y
+          EOF
+          else
+            echo ">>> Targeting BOTH Youhua PT1570-H10-CU and PT1570-H10-CT (Multi-Profile)"
+          fi
+
+          if [ "${SINGBOX_VARIANT}" = "tiny" ]; then
+            echo ">>> Switching sing-box variant to TINY (all common protocols enabled, without libcronet)"
+            sed -i '/CONFIG_PACKAGE_sing-box/d; /CONFIG_SING_BOX_TINY_/d' .config
+            cat >> .config << 'EOF'
+          # CONFIG_PACKAGE_sing-box is not set
+          CONFIG_PACKAGE_sing-box-tiny=y
+          CONFIG_SING_BOX_TINY_BUILD_ACME=y
+          CONFIG_SING_BOX_TINY_BUILD_CLASH_API=y
+          CONFIG_SING_BOX_TINY_BUILD_DHCP=y
+          CONFIG_SING_BOX_TINY_BUILD_GRPC=y
+          CONFIG_SING_BOX_TINY_BUILD_GVISOR=y
+          # CONFIG_SING_BOX_TINY_BUILD_NAIVE_OUTBOUND is not set
+          CONFIG_SING_BOX_TINY_BUILD_QUIC=y
+          CONFIG_SING_BOX_TINY_BUILD_TAILSCALE=y
+          CONFIG_SING_BOX_TINY_BUILD_UTLS=y
+          CONFIG_SING_BOX_TINY_BUILD_WIREGUARD=y
+          EOF
+          else
+            echo ">>> Using sing-box FULL"
+          fi
+
+          if [ "${ENABLE_IPTV}" = "true" ]; then
+            echo ">>> Enabling luci-app-rtl9617c-iptv-v2"
+            cat >> .config << 'EOF'
+          CONFIG_PACKAGE_luci-app-rtl9617c-iptv-v2=y
+          CONFIG_PACKAGE_luci-i18n-rtl9617c-iptv-v2-zh-cn=y
+          EOF
+          fi
+
+          if [ "${ENABLE_CCACHE}" = "true" ]; then
+            echo "CONFIG_CCACHE=y" >> .config
+          fi
+
+          make defconfig
+
+      - name: Optional SSH debug session (tmate for menuconfig)
+        if: ${{ inputs.ssh_debug == true }}
+        uses: mxschmitt/action-tmate@v3
+        with:
+          limit-access-to-actor: true
+
+      - name: Verify critical packages in resolved .config
+        working-directory: immortalwrt
+        env:
+          BOARD_VARIANT: ${{ inputs.board_variant || 'both' }}
+          SINGBOX_VARIANT: ${{ inputs.singbox_variant || 'full' }}
+          SINGBOX_WITH_NAIVE: ${{ inputs.singbox_with_naive || 'false' }}
+        run: |
+          REQUIRED_FLAGS=(
+            'CONFIG_TARGET_OPTIMIZATION="-O2 -pipe -mcpu=cortex-a55"'
+            "CONFIG_PACKAGE_wpad-mbedtls=y"
+            "CONFIG_PACKAGE_kmod-rtw89-8852ce=y"
+            "CONFIG_PACKAGE_kmod-rtw89-8192xbe=y"
+            "CONFIG_PACKAGE_kmod-rtl9617c-wfo=y"
+            "CONFIG_PACKAGE_rtl9617c-wfo-firmware=y"
+            "CONFIG_PACKAGE_rtl9617c-pon-control=y"
+            "CONFIG_PACKAGE_rtl9617c-pe-offload=y"
+            "CONFIG_PACKAGE_luci-app-rtl9617c-pon=y"
+            "CONFIG_PACKAGE_luci-app-rtl9617c-pe=y"
+            "CONFIG_PACKAGE_luci-app-rtl9617c-fxs=y"
+            "CONFIG_PACKAGE_luci-app-rtl9617c-qos-v2=y"
+            "CONFIG_PACKAGE_luci-app-rtl9617c-multiwan=y"
+            "CONFIG_PACKAGE_luci-theme-argon=y"
+            "CONFIG_PACKAGE_momo=y"
+            "CONFIG_PACKAGE_luci-app-momo=y"
+            "CONFIG_PACKAGE_zerotier=y"
+            "CONFIG_PACKAGE_luci-app-zerotier=y"
+            "CONFIG_PACKAGE_kmod-tcp-bbr=y"
+            "CONFIG_PACKAGE_luci-app-watchcat=y"
+            "CONFIG_PACKAGE_luci-app-autoreboot=y"
+            "CONFIG_PACKAGE_ethtool-full=y"
+            "CONFIG_PACKAGE_iperf3=y"
+            "CONFIG_PACKAGE_openssh-sftp-server=y"
+          )
+
+          if [ "${BOARD_VARIANT}" = "cu" ]; then
+            REQUIRED_FLAGS+=("CONFIG_TARGET_rtl9617c_generic_DEVICE_youhua_pt1570_h10_cu_2p5g=y")
+          elif [ "${BOARD_VARIANT}" = "ct" ]; then
+            REQUIRED_FLAGS+=("CONFIG_TARGET_rtl9617c_generic_DEVICE_youhua_pt1570_h10_ct_2p5g=y")
+          else
+            REQUIRED_FLAGS+=(
+              "CONFIG_TARGET_MULTI_PROFILE=y"
+              "CONFIG_TARGET_DEVICE_rtl9617c_generic_DEVICE_youhua_pt1570_h10_cu_2p5g=y"
+              "CONFIG_TARGET_DEVICE_rtl9617c_generic_DEVICE_youhua_pt1570_h10_ct_2p5g=y"
+            )
+          fi
+
+          if [ "${SINGBOX_VARIANT}" = "tiny" ]; then
+            REQUIRED_FLAGS+=("CONFIG_PACKAGE_sing-box-tiny=y")
+          else
+            REQUIRED_FLAGS+=("CONFIG_PACKAGE_sing-box=y")
+          fi
+
+          MISSING=0
+          for flag in "${REQUIRED_FLAGS[@]}"; do
+            if grep -qx "${flag}" .config; then
+              echo "[OK] ${flag}"
+            else
+              echo "[MISSING] ${flag}"
+              MISSING=1
+            fi
+          done
+
+          if [ "${SINGBOX_VARIANT}" = "tiny" ] && grep -qx "CONFIG_PACKAGE_sing-box=y" .config; then
+            echo "[WARN] CONFIG_PACKAGE_sing-box=y was unexpectedly pulled in!"
+            MISSING=1
+          fi
+
+          if [ "${SINGBOX_WITH_NAIVE}" != "true" ] && grep -qx "CONFIG_PACKAGE_libcronet=y" .config; then
+            echo "[WARN] CONFIG_PACKAGE_libcronet=y was unexpectedly pulled in!"
+            MISSING=1
+          fi
+
+          for forbidden in "CONFIG_PACKAGE_mwan3=y" "CONFIG_PACKAGE_luci-app-mwan3=y" "CONFIG_PACKAGE_luci-app-attendedsysupgrade=y"; do
+            if grep -qx "${forbidden}" .config; then
+              echo "[FORBIDDEN] ${forbidden} should not be enabled!"
+              MISSING=1
+            fi
+          done
+
+          if [ "${MISSING}" -ne 0 ]; then
+            echo "::error::One or more required packages were dropped during make defconfig!"
+            exit 1
+          fi
+
+          echo ">>> Resolved key package selections:"
+          grep -E '^CONFIG_(TARGET_.*pt1570_h10|PACKAGE_kmod-rtw89|PACKAGE_kmod-rtl9617c-wfo|PACKAGE_rtl9617c-wfo|PACKAGE_wpad-|PACKAGE_luci-app-|PACKAGE_luci-theme-|PACKAGE_sing-box|PACKAGE_libcronet=|PACKAGE_momo=|PACKAGE_zerotier=|PACKAGE_kmod-tcp-bbr=)' .config || true
+
+      - name: Cache dl directory
+        uses: actions/cache@v4
+        with:
+          path: immortalwrt/dl
+          key: dl-rtl9617c-pt1570-${{ inputs.singbox_variant || 'full' }}-${{ inputs.singbox_with_naive || 'false' }}-${{ env.SINGBOX_RESOLVED_VERSION }}-${{ hashFiles('configs/pt1570-h10.config', 'immortalwrt/feeds.conf.default') }}
+          restore-keys: |
+            dl-rtl9617c-pt1570-${{ inputs.singbox_variant || 'full' }}-
+            dl-rtl9617c-
+
+      - name: Download package sources
+        working-directory: immortalwrt
+        run: |
+          make download -j8
+          find dl -size -1024c -exec ls -l {} \;
+          find dl -size -1024c -exec rm -f {} \;
+          make download -j1 V=s
+
+      - name: Compile ImmortalWrt firmware
+        working-directory: immortalwrt
+        run: |
+          echo ">>> Compiling with $(nproc) threads..."
+          make -j"$(nproc)" || make -j1 V=s
+          df -hT
+
+      - name: Collect build outputs
+        working-directory: immortalwrt
+        run: |
+          OUT_DIR="${GITHUB_WORKSPACE}/release_assets"
+          TARGET_DIR="bin/targets/rtl9617c/generic"
+          mkdir -p "${OUT_DIR}"
+
+          echo ">>> Files in ${TARGET_DIR}:"
+          ls -lh "${TARGET_DIR}"
+
+          cp -v "${TARGET_DIR}"/*youhua_pt1570_h10_*.itb "${OUT_DIR}/"
+          [ -f "${TARGET_DIR}/sha256sums" ] && cp -v "${TARGET_DIR}/sha256sums" "${OUT_DIR}/"
+          [ -f "${TARGET_DIR}/config.buildinfo" ] && cp -v "${TARGET_DIR}/config.buildinfo" "${OUT_DIR}/"
+          cp -v "${TARGET_DIR}"/*.manifest "${OUT_DIR}/" 2>/dev/null || true
+
+          ./scripts/diffconfig.sh > "${OUT_DIR}/diffconfig.seed"
+
+          cd "${OUT_DIR}"
+          sha256sum *.itb > SHA256SUMS.txt
+          ls -lh "${OUT_DIR}"
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: immortalwrt-pt1570-h10-${{ inputs.board_variant || 'both' }}-${{ env.BUILD_DATE }}-${{ env.UPSTREAM_SHA }}
+          path: release_assets/
+          retention-days: 14
+
+      - name: Generate Release notes
+        if: ${{ inputs.publish_release != false }}
+        env:
+          BOARD_VARIANT: ${{ inputs.board_variant || 'both' }}
+          LAN_IP: ${{ inputs.lan_ip || '192.168.1.1' }}
+          HOSTNAME: ${{ inputs.hostname || 'PT1570-H10' }}
+          SINGBOX_VARIANT: ${{ inputs.singbox_variant || 'full' }}
+          SINGBOX_WITH_NAIVE: ${{ inputs.singbox_with_naive || 'false' }}
+          ENABLE_IPTV: ${{ inputs.enable_iptv || 'false' }}
+        run: |
+          {
+            printf '## Youhua PT1570-H10 2.5G (Wi-Fi 6 + WFO) — ImmortalWrt (Linux 6.18)\n\n'
+            printf -- '- **构建时间**：`%s` (Asia/Shanghai)\n' "${BUILD_DATE}"
+            printf -- '- **目标变体**：`%s`（`cu`=联通版，`ct`=电信版，`both`=双版本均包含）\n' "${BOARD_VARIANT}"
+            printf -- '- **上游源码**：[crysister/rtl9617c-immortalwrt](https://github.com/crysister/rtl9617c-immortalwrt) (`%s`)\n' "${UPSTREAM_SHA}"
+            printf -- '- **上游最新提交**：%s (`%s`)\n' "${UPSTREAM_COMMIT_MSG}" "${UPSTREAM_COMMIT_DATE}"
+            printf -- '- **默认管理地址**：`http://%s`（用户名 `root`，初始无密码，默认 Argon 中文主题）\n' "${LAN_IP}"
+            printf -- '- **默认主机名**：`%s`\n' "${HOSTNAME}"
+            printf -- '- **sing-box 版本 / 变体**：`v%s` (`%s`, NaiveProxy/libcronet=`%s`)\n' "${SINGBOX_RESOLVED_VERSION:-unknown}" "${SINGBOX_VARIANT}" "${SINGBOX_WITH_NAIVE}"
+            printf -- '- **Argon 主题版本**：`v%s` ([jerrykuku/luci-theme-argon](https://github.com/jerrykuku/luci-theme-argon))\n' "${ARGON_RESOLVED_VERSION:-unknown}"
+            printf -- '- **IPTV v2 套件**：`%s`\n\n' "${ENABLE_IPTV}"
+            cat << 'EOF'
+          ### 内置核心功能
+          - **双频 Wi-Fi 6 + 开源 WFO 硬件卸载**：`kmod-rtw89-8852ce`（5 GHz）+ `kmod-rtw89-8192xbe`（2.4 GHz）+ `wpad-mbedtls`（WPA2/WPA3）+ `kmod-rtl9617c-wfo` + 全源码构建 `pe-radio.bin`（PE0 上行 RX / PE1 下行 TX 双核无线硬件加速）
+          - **RTL9617C 光猫 & 语音口 & 硬件加速**：`rtl9617c-pon-control` + `luci-app-rtl9617c-pon`（10G-EPON / XG-PON、DDMI 光功率、CPU 调频）、`rtl9617c-pe-offload` + `luci-app-rtl9617c-pe`（PE/WFO 模式切换与监控看板）、`luci-app-rtl9617c-fxs`（原生 ARM64 电话口，零 PE 占用）、`luci-app-rtl9617c-qos-v2`（硬件流控 + 首包 DPI）、`luci-app-rtl9617c-multiwan`（多业务/桥接与拨号混合绑定）、首页温度与客户端硬件统计挂件
+          - **透明代理**：`momo` + `luci-app-momo` + `sing-box`（fw4 nftables TPROXY / TUN 全内核模块）
+          - **异地组网**：`zerotier` + `luci-app-zerotier`
+          - **拥塞控制**：`kmod-tcp-bbr`（开机自动启用 BBR）
+          - **界面与工具**：`luci-theme-argon`（内置设置，默认关在线壁纸）、`default-settings-chn`、`luci-app-watchcat`、`luci-app-autoreboot`、`luci-app-ttyd`（含 1.7.7/lws 5.1 修复补丁）、`luci-app-upnp`、`ethtool-full`、`iperf3`、`openssh-sftp-server`
+
+          ### 产物文件说明（⚠️ 务必按运营商版本区分！）
+          - `*-youhua_pt1570_h10_cu_2p5g-squashfs-sysupgrade.itb`：**联通版（CU）** 正式固件（带侧边物理 LED/Wi-Fi 按键与双无线灯）
+          - `*-youhua_pt1570_h10_ct_2p5g-squashfs-sysupgrade.itb`：**电信版（CT）** 正式固件（无侧边物理按键、单共享无线灯；**电信版切勿刷入 CU 固件，否则会因空焊 GPIO 低电平导致每次开机掉进 Failsafe 模式！**）
+          - `*-initramfs-recovery.itb`：对应变体的 RAM 启动救援镜像（U-Boot TFTP `bootm` 救砖用）
+          - `SHA256SUMS.txt` / `diffconfig.seed` / `config.buildinfo`：校验值与本次编译配置快照
+
+          ### 刷机与升级前校验提醒
+          1. 首次从原厂迁移务必用 `rtl9617c-migration-tools` 完整备份原厂分区并固化 `factory` 校准卷（包含 5G/2.4G Wi-Fi 射频校准数据 `wifi_cal_5g`/`wifi_cal_2g` 与 BOSA 光学校准，**丢失校准会导致无线信号严重异常！**）。
+          2. 进 U-Boot 恢复页时网线需插在 **普通千兆 LAN 口**。
+          3. 已刷入开源固件后在线升级，先核对当前板型再做预检：
+             ```sh
+             cat /tmp/sysinfo/board_name
+             sysupgrade -T /tmp/*youhua_pt1570_h10_*sysupgrade.itb
+             ```
+
+          ### SHA256 校验值
+          ```text
+          EOF
+            cat "${GITHUB_WORKSPACE}/release_assets/SHA256SUMS.txt"
+            printf '```\n'
+          } > "${GITHUB_WORKSPACE}/release_notes.md"
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish_release != false }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pt1570-h10-${{ env.BUILD_DATE }}-${{ env.UPSTREAM_SHA }}
+          name: PT1570-H10 (Wi-Fi) ImmortalWrt (${{ env.BUILD_DATE }} / ${{ env.UPSTREAM_SHA }})
+          body_path: release_notes.md
+          files: release_assets/*
+          make_latest: false

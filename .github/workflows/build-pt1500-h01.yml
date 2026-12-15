@@ -19,13 +19,18 @@ on:
         default: 'latest'
         type: string
       singbox_variant:
-        description: 'sing-box 内核变体（full 含 NaiveProxy/libcronet 全协议；tiny 不含 libcronet 编译快 30-40 分钟）'
+        description: 'sing-box 内核变体（full=全协议版；tiny=自定义精简版）'
         required: false
         default: 'full'
         type: choice
         options:
           - full
           - tiny
+      singbox_with_naive:
+        description: 'sing-box 是否启用 NaiveProxy 出站（需源码编译 Chromium libcronet，耗时额外增加 3-4 小时！）'
+        required: false
+        default: false
+        type: boolean
       enable_iptv:
         description: '是否额外内置 IPTV v2 硬件组播转单播套件 (luci-app-rtl9617c-iptv-v2)'
         required: false
@@ -161,6 +166,7 @@ jobs:
           LAN_IP: ${{ inputs.lan_ip || '192.168.1.1' }}
           HOSTNAME: ${{ inputs.hostname || 'PT1500-H01' }}
           SINGBOX_VERSION: ${{ inputs.singbox_version || 'latest' }}
+          SINGBOX_WITH_NAIVE: ${{ inputs.singbox_with_naive || 'false' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           chmod +x "${GITHUB_WORKSPACE}/scripts/diy-part2.sh"
@@ -220,6 +226,7 @@ jobs:
         working-directory: immortalwrt
         env:
           SINGBOX_VARIANT: ${{ inputs.singbox_variant || 'full' }}
+          SINGBOX_WITH_NAIVE: ${{ inputs.singbox_with_naive || 'false' }}
         run: |
           REQUIRED_FLAGS=(
             "CONFIG_TARGET_rtl9617c_generic_DEVICE_youhua_pt1500_h01_2p5g=y"
@@ -264,6 +271,11 @@ jobs:
             MISSING=1
           fi
 
+          if [ "${SINGBOX_WITH_NAIVE}" != "true" ] && grep -qx "CONFIG_PACKAGE_libcronet=y" .config; then
+            echo "[WARN] CONFIG_PACKAGE_libcronet=y was unexpectedly pulled in!"
+            MISSING=1
+          fi
+
           for forbidden in "CONFIG_PACKAGE_mwan3=y" "CONFIG_PACKAGE_luci-app-mwan3=y" "CONFIG_PACKAGE_luci-app-attendedsysupgrade=y"; do
             if grep -qx "${forbidden}" .config; then
               echo "[FORBIDDEN] ${forbidden} should not be enabled!"
@@ -283,7 +295,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: immortalwrt/dl
-          key: dl-rtl9617c-${{ inputs.singbox_variant || 'full' }}-${{ env.SINGBOX_RESOLVED_VERSION }}-${{ hashFiles('configs/pt1500-h01.config', 'immortalwrt/feeds.conf.default') }}
+          key: dl-rtl9617c-${{ inputs.singbox_variant || 'full' }}-${{ inputs.singbox_with_naive || 'false' }}-${{ env.SINGBOX_RESOLVED_VERSION }}-${{ hashFiles('configs/pt1500-h01.config', 'immortalwrt/feeds.conf.default') }}
           restore-keys: |
             dl-rtl9617c-${{ inputs.singbox_variant || 'full' }}-${{ env.SINGBOX_RESOLVED_VERSION }}-
             dl-rtl9617c-${{ inputs.singbox_variant || 'full' }}-
@@ -338,6 +350,7 @@ jobs:
           LAN_IP: ${{ inputs.lan_ip || '192.168.1.1' }}
           HOSTNAME: ${{ inputs.hostname || 'PT1500-H01' }}
           SINGBOX_VARIANT: ${{ inputs.singbox_variant || 'full' }}
+          SINGBOX_WITH_NAIVE: ${{ inputs.singbox_with_naive || 'false' }}
           ENABLE_IPTV: ${{ inputs.enable_iptv || 'false' }}
         run: |
           {
@@ -347,7 +360,7 @@ jobs:
             printf -- '- **上游最新提交**：%s (`%s`)\n' "${UPSTREAM_COMMIT_MSG}" "${UPSTREAM_COMMIT_DATE}"
             printf -- '- **默认管理地址**：`http://%s`（用户名 `root`，初始无密码，默认 Argon 中文主题）\n' "${LAN_IP}"
             printf -- '- **默认主机名**：`%s`\n' "${HOSTNAME}"
-            printf -- '- **sing-box 版本 / 变体**：`v%s` (`%s`)\n' "${SINGBOX_RESOLVED_VERSION:-unknown}" "${SINGBOX_VARIANT}"
+            printf -- '- **sing-box 版本 / 变体**：`v%s` (`%s`, NaiveProxy/libcronet=`%s`)\n' "${SINGBOX_RESOLVED_VERSION:-unknown}" "${SINGBOX_VARIANT}" "${SINGBOX_WITH_NAIVE}"
             printf -- '- **Argon 主题版本**：`v%s` ([jerrykuku/luci-theme-argon](https://github.com/jerrykuku/luci-theme-argon))\n' "${ARGON_RESOLVED_VERSION:-unknown}"
             printf -- '- **IPTV v2 套件**：`%s`\n\n' "${ENABLE_IPTV}"
             cat << 'EOF'

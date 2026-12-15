@@ -6,6 +6,7 @@ REPO_ROOT="${REPO_ROOT:?REPO_ROOT env var is required}"
 LAN_IP="${LAN_IP:-192.168.1.1}"
 HOSTNAME="${HOSTNAME:-PT1500-H01}"
 SINGBOX_VERSION="${SINGBOX_VERSION:-latest}"
+SINGBOX_WITH_NAIVE="${SINGBOX_WITH_NAIVE:-false}"
 BUILD_DATE_TAG="${BUILD_DATE:-$(date +%Y%m%d)}"
 
 echo ">>> [diy-part2] 使用 rtl9617c feed 覆盖主树内建 PON 包以获取最新版本..."
@@ -94,6 +95,14 @@ sync_singbox_upstream() {
     sed -i "s|^PKG_VERSION:=.*|PKG_VERSION:=${target_ver}|" "${mk}"
     sed -i "s|^PKG_RELEASE:=.*|PKG_RELEASE:=1|" "${mk}"
     sed -i "s|^PKG_HASH:=.*|PKG_HASH:=${target_hash}|" "${mk}"
+  fi
+
+  # 默认关闭 full 版强制依赖 Chromium libcronet（NaiveProxy 出站），避免 4 核 Runner 编译耗时暴涨 3-4 小时
+  if [ "${SINGBOX_WITH_NAIVE}" != "true" ]; then
+    echo ">>> [diy-part2] 禁用 sing-box 默认 libcronet (NaiveProxy) 依赖，保留全部 Go 原生 full 协议..."
+    sed -i '/config SING_BOX_BUILD_NAIVE_OUTBOUND/{n;s/def_bool y/def_bool n/;}' "${mk}"
+  else
+    echo ">>> [diy-part2] 保留 sing-box NaiveProxy (libcronet) 依赖（将从源码编译 Chromium 网络栈）"
   fi
 
   # 清理包索引缓存并刷新 packages 链接，确保 OpenWrt 重新解析更新后的 Makefile
