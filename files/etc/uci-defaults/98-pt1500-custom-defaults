@@ -1,0 +1,10 @@
+#!/bin/sh
+# 首次开机设置默认 LuCI 主题为 Argon（如已安装）
+
+if [ -d "/www/luci-static/argon" ]; then
+	uci -q set luci.main.mediaurlbase='/luci-static/argon'
+	uci -q set luci.themes.Argon='/luci-static/argon'
+	uci -q commit luci
+fi
+
+exit 0

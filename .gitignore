@@ -1,0 +1,9 @@
+.DS_Store
+*.swp
+*.swo
+*~
+build/
+immortalwrt/
+release_assets/
+*.itb
+*.bin
