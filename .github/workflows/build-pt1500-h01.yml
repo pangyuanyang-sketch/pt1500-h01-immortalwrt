@@ -13,8 +13,13 @@ on:
         required: false
         default: 'PT1500-H01'
         type: string
+      singbox_version:
+        description: 'SagerNet/sing-box 版本（latest=原作者最新正式版，prerelease=含测试版，或填版本号如 1.14.9，feed=源默认版）'
+        required: false
+        default: 'latest'
+        type: string
       singbox_variant:
-        description: 'sing-box 内核版本（tiny 含除 NaiveProxy 外全协议且编译快；full 含 libcronet 编译慢 30-40 分钟）'
+        description: 'sing-box 内核变体（tiny 含除 NaiveProxy 外全协议且编译快；full 含 libcronet 编译慢 30-40 分钟）'
         required: false
         default: 'tiny'
         type: choice
@@ -147,12 +152,14 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Run diy-part2.sh (override rtl9617c feed, LAN IP, files)
+      - name: Run diy-part2.sh (override rtl9617c feed, sync latest sing-box, LAN IP, files)
         working-directory: immortalwrt
         env:
           REPO_ROOT: ${{ github.workspace }}
           LAN_IP: ${{ inputs.lan_ip || '192.168.1.1' }}
           HOSTNAME: ${{ inputs.hostname || 'PT1500-H01' }}
+          SINGBOX_VERSION: ${{ inputs.singbox_version || 'latest' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           chmod +x "${GITHUB_WORKSPACE}/scripts/diy-part2.sh"
           "${GITHUB_WORKSPACE}/scripts/diy-part2.sh"
@@ -251,8 +258,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: immortalwrt/dl
-          key: dl-rtl9617c-${{ inputs.singbox_variant || 'tiny' }}-${{ hashFiles('configs/pt1500-h01.config', 'immortalwrt/feeds.conf.default') }}
+          key: dl-rtl9617c-${{ inputs.singbox_variant || 'tiny' }}-${{ env.SINGBOX_RESOLVED_VERSION }}-${{ hashFiles('configs/pt1500-h01.config', 'immortalwrt/feeds.conf.default') }}
           restore-keys: |
+            dl-rtl9617c-${{ inputs.singbox_variant || 'tiny' }}-${{ env.SINGBOX_RESOLVED_VERSION }}-
             dl-rtl9617c-${{ inputs.singbox_variant || 'tiny' }}-
             dl-rtl9617c-
 
@@ -314,7 +322,7 @@ jobs:
             printf -- '- **上游最新提交**：%s (`%s`)\n' "${UPSTREAM_COMMIT_MSG}" "${UPSTREAM_COMMIT_DATE}"
             printf -- '- **默认管理地址**：`http://%s`（用户名 `root`，初始无密码，默认 Argon 中文主题）\n' "${LAN_IP}"
             printf -- '- **默认主机名**：`%s`\n' "${HOSTNAME}"
-            printf -- '- **sing-box 变体**：`%s`\n' "${SINGBOX_VARIANT}"
+            printf -- '- **sing-box 版本 / 变体**：`v%s` (`%s`)\n' "${SINGBOX_RESOLVED_VERSION:-unknown}" "${SINGBOX_VARIANT}"
             printf -- '- **IPTV v2 套件**：`%s`\n\n' "${ENABLE_IPTV}"
             cat << 'EOF'
           ### 内置核心功能

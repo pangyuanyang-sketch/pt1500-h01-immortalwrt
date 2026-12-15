@@ -19,8 +19,9 @@
 | **拥塞控制** | `kmod-tcp-bbr` | 开机自动启用 BBR，优化路由器本机发起的 TCP 连接（如 sing-box 代理出站、ZeroTier） |
 | **界面与工具** | `luci-theme-argon`（含设置）、`default-settings-chn`、`luci-app-ttyd`、`luci-app-upnp` | 默认启用 Argon 中文界面、国内时区/NTP、网页终端与 UPnP |
 
-> **关于 `sing-box` 变体说明**：
-> - 默认使用 `sing-box-tiny` 并已勾选除 NaiveProxy 外的所有常用协议（Clash API、gVisor、QUIC/Hysteria2/TUIC、uTLS/Reality、WireGuard、gRPC、ACME、DHCP、Tailscale），跳过耗时 30~40 分钟的 Chromium `libcronet` 源码编译，构建快且极稳。
+> **关于 `sing-box` 版本与变体说明**：
+> - **自动合入原作者最新版**：编译时会自动同步 `immortalwrt/packages` 主线构建模板，并追踪 [SagerNet/sing-box](https://github.com/SagerNet/sing-box/releases) 最新正式版（`singbox_version=latest`），也可在触发页填入 `prerelease`（含测试版）、具体版本号（如 `1.14.9`）或 `feed`（保持源默认版本）。
+> - **默认变体为 `sing-box-tiny`**：已勾选除 NaiveProxy 外的所有常用协议（Clash API、gVisor、QUIC/Hysteria2/TUIC、uTLS/Reality、WireGuard、gRPC、ACME、DHCP、Tailscale），跳过耗时 30~40 分钟的 Chromium `libcronet` 源码编译，构建快且极稳。
 > - 如确需 NaiveProxy 出站，触发 Actions 时将 `singbox_variant` 下拉切换为 `full` 即可。
 
 ## 如何触发云编译
@@ -29,6 +30,7 @@
 2. 点击 **Run workflow**，按需确认参数：
    - `lan_ip`：默认 `192.168.1.1`（如打算当纯桥接光猫，可改为 `192.168.100.1` 避免与下游主路由冲突）
    - `hostname`：默认 `PT1500-H01`
+   - `singbox_version`：默认 `latest`（自动追更 `SagerNet/sing-box` 最新正式版；可选填 `prerelease`、指定版本号或 `feed`）
    - `singbox_variant`：`tiny`（推荐默认）或 `full`
    - `enable_iptv`：是否额外编入 `luci-app-rtl9617c-iptv-v2`
    - `ssh_debug`：设为 `true` 时会在 `make defconfig` 后暂停并给出 `tmate` SSH 连接串，供手动执行 `make menuconfig` 微调配置
