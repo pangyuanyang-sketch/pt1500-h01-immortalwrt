@@ -246,6 +246,13 @@ jobs:
             MISSING=1
           fi
 
+          for forbidden in "CONFIG_PACKAGE_mwan3=y" "CONFIG_PACKAGE_luci-app-mwan3=y"; do
+            if grep -qx "${forbidden}" .config; then
+              echo "[FORBIDDEN] ${forbidden} should not be enabled!"
+              MISSING=1
+            fi
+          done
+
           if [ "${MISSING}" -ne 0 ]; then
             echo "::error::One or more required packages were dropped during make defconfig!"
             exit 1
