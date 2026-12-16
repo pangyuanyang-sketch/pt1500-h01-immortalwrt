@@ -27,14 +27,6 @@ on:
         required: false
         default: 'latest'
         type: string
-      singbox_variant:
-        description: 'sing-box 内核变体（full=全协议版；tiny=自定义精简版）'
-        required: false
-        default: 'full'
-        type: choice
-        options:
-          - full
-          - tiny
       singbox_with_naive:
         description: 'sing-box 是否启用 NaiveProxy 出站（需源码编译 Chromium libcronet，耗时额外增加 3-4 小时！）'
         required: false
@@ -185,7 +177,6 @@ jobs:
         working-directory: immortalwrt
         env:
           BOARD_VARIANT: ${{ inputs.board_variant || 'both' }}
-          SINGBOX_VARIANT: ${{ inputs.singbox_variant || 'full' }}
           ENABLE_IPTV: ${{ inputs.enable_iptv || 'false' }}
           ENABLE_CCACHE: ${{ inputs.enable_ccache || 'false' }}
         run: |
@@ -205,27 +196,6 @@ jobs:
           EOF
           else
             echo ">>> Targeting BOTH Youhua PT1570-H10-CU and PT1570-H10-CT (Multi-Profile)"
-          fi
-
-          if [ "${SINGBOX_VARIANT}" = "tiny" ]; then
-            echo ">>> Switching sing-box variant to TINY (all common protocols enabled, without libcronet)"
-            sed -i '/CONFIG_PACKAGE_sing-box/d; /CONFIG_SING_BOX_TINY_/d' .config
-            cat >> .config << 'EOF'
-          # CONFIG_PACKAGE_sing-box is not set
-          CONFIG_PACKAGE_sing-box-tiny=y
-          CONFIG_SING_BOX_TINY_BUILD_ACME=y
-          CONFIG_SING_BOX_TINY_BUILD_CLASH_API=y
-          CONFIG_SING_BOX_TINY_BUILD_DHCP=y
-          CONFIG_SING_BOX_TINY_BUILD_GRPC=y
-          CONFIG_SING_BOX_TINY_BUILD_GVISOR=y
-          # CONFIG_SING_BOX_TINY_BUILD_NAIVE_OUTBOUND is not set
-          CONFIG_SING_BOX_TINY_BUILD_QUIC=y
-          CONFIG_SING_BOX_TINY_BUILD_TAILSCALE=y
-          CONFIG_SING_BOX_TINY_BUILD_UTLS=y
-          CONFIG_SING_BOX_TINY_BUILD_WIREGUARD=y
-          EOF
-          else
-            echo ">>> Using sing-box FULL"
           fi
 
           if [ "${ENABLE_IPTV}" = "true" ]; then
@@ -252,7 +222,6 @@ jobs:
         working-directory: immortalwrt
         env:
           BOARD_VARIANT: ${{ inputs.board_variant || 'both' }}
-          SINGBOX_VARIANT: ${{ inputs.singbox_variant || 'full' }}
           SINGBOX_WITH_NAIVE: ${{ inputs.singbox_with_naive || 'false' }}
         run: |
           REQUIRED_FLAGS=(
@@ -272,6 +241,7 @@ jobs:
             "CONFIG_PACKAGE_luci-theme-argon=y"
             "CONFIG_PACKAGE_momo=y"
             "CONFIG_PACKAGE_luci-app-momo=y"
+            "CONFIG_PACKAGE_sing-box=y"
             "CONFIG_PACKAGE_zerotier=y"
             "CONFIG_PACKAGE_luci-app-zerotier=y"
             "CONFIG_PACKAGE_kmod-tcp-bbr=y"
@@ -300,12 +270,6 @@ jobs:
             )
           fi
 
-          if [ "${SINGBOX_VARIANT}" = "tiny" ]; then
-            REQUIRED_FLAGS+=("CONFIG_PACKAGE_sing-box-tiny=y")
-          else
-            REQUIRED_FLAGS+=("CONFIG_PACKAGE_sing-box=y")
-          fi
-
           MISSING=0
           for flag in "${REQUIRED_FLAGS[@]}"; do
             if grep -qx "${flag}" .config; then
@@ -316,17 +280,12 @@ jobs:
             fi
           done
 
-          if [ "${SINGBOX_VARIANT}" = "tiny" ] && grep -qx "CONFIG_PACKAGE_sing-box=y" .config; then
-            echo "[WARN] CONFIG_PACKAGE_sing-box=y was unexpectedly pulled in!"
-            MISSING=1
-          fi
-
           if [ "${SINGBOX_WITH_NAIVE}" != "true" ] && grep -qx "CONFIG_PACKAGE_libcronet=y" .config; then
             echo "[WARN] CONFIG_PACKAGE_libcronet=y was unexpectedly pulled in!"
             MISSING=1
           fi
 
-          for forbidden in "CONFIG_PACKAGE_mwan3=y" "CONFIG_PACKAGE_luci-app-mwan3=y" "CONFIG_PACKAGE_luci-app-attendedsysupgrade=y"; do
+          for forbidden in "CONFIG_PACKAGE_sing-box-tiny=y" "CONFIG_PACKAGE_mwan3=y" "CONFIG_PACKAGE_luci-app-mwan3=y" "CONFIG_PACKAGE_luci-app-attendedsysupgrade=y"; do
             if grep -qx "${forbidden}" .config; then
               echo "[FORBIDDEN] ${forbidden} should not be enabled!"
               MISSING=1
@@ -339,15 +298,15 @@ jobs:
           fi
 
           echo ">>> Resolved key package selections:"
-          grep -E '^CONFIG_(TARGET_.*pt1570_h10|PACKAGE_kmod-rtw89|PACKAGE_kmod-rtl9617c-wfo|PACKAGE_rtl9617c-wfo|PACKAGE_wpad-|PACKAGE_luci-app-|PACKAGE_luci-theme-|PACKAGE_sing-box|PACKAGE_libcronet=|PACKAGE_momo=|PACKAGE_zerotier=|PACKAGE_kmod-tcp-bbr=)' .config || true
+          grep -E '^CONFIG_(TARGET_.*pt1570_h10|PACKAGE_kmod-rtw89|PACKAGE_kmod-rtl9617c-wfo|PACKAGE_rtl9617c-wfo|PACKAGE_wpad-|PACKAGE_luci-app-|PACKAGE_luci-theme-|PACKAGE_sing-box=|PACKAGE_libcronet=|PACKAGE_momo=|PACKAGE_zerotier=|PACKAGE_kmod-tcp-bbr=)' .config || true
 
       - name: Cache dl directory
         uses: actions/cache@v4
         with:
           path: immortalwrt/dl
-          key: dl-rtl9617c-pt1570-${{ inputs.singbox_variant || 'full' }}-${{ inputs.singbox_with_naive || 'false' }}-${{ env.SINGBOX_RESOLVED_VERSION }}-${{ hashFiles('configs/pt1570-h10.config', 'immortalwrt/feeds.conf.default') }}
+          key: dl-rtl9617c-pt1570-full-${{ inputs.singbox_with_naive || 'false' }}-${{ env.SINGBOX_RESOLVED_VERSION }}-${{ hashFiles('configs/pt1570-h10.config', 'immortalwrt/feeds.conf.default') }}
           restore-keys: |
-            dl-rtl9617c-pt1570-${{ inputs.singbox_variant || 'full' }}-
+            dl-rtl9617c-pt1570-full-
             dl-rtl9617c-
 
       - name: Download package sources
@@ -399,7 +358,6 @@ jobs:
           BOARD_VARIANT: ${{ inputs.board_variant || 'both' }}
           LAN_IP: ${{ inputs.lan_ip || '192.168.1.1' }}
           HOSTNAME: ${{ inputs.hostname || 'PT1570-H10' }}
-          SINGBOX_VARIANT: ${{ inputs.singbox_variant || 'full' }}
           SINGBOX_WITH_NAIVE: ${{ inputs.singbox_with_naive || 'false' }}
           ENABLE_IPTV: ${{ inputs.enable_iptv || 'false' }}
         run: |
@@ -411,7 +369,7 @@ jobs:
             printf -- '- **上游最新提交**：%s (`%s`)\n' "${UPSTREAM_COMMIT_MSG}" "${UPSTREAM_COMMIT_DATE}"
             printf -- '- **默认管理地址**：`http://%s`（用户名 `root`，初始无密码，默认 Argon 中文主题）\n' "${LAN_IP}"
             printf -- '- **默认主机名**：`%s`\n' "${HOSTNAME}"
-            printf -- '- **sing-box 版本 / 变体**：`v%s` (`%s`, NaiveProxy/libcronet=`%s`)\n' "${SINGBOX_RESOLVED_VERSION:-unknown}" "${SINGBOX_VARIANT}" "${SINGBOX_WITH_NAIVE}"
+            printf -- '- **sing-box 版本**：`v%s` (`full`, NaiveProxy/libcronet=`%s`)\n' "${SINGBOX_RESOLVED_VERSION:-unknown}" "${SINGBOX_WITH_NAIVE}"
             printf -- '- **Argon 主题版本**：`v%s` ([jerrykuku/luci-theme-argon](https://github.com/jerrykuku/luci-theme-argon))\n' "${ARGON_RESOLVED_VERSION:-unknown}"
             printf -- '- **IPTV v2 套件**：`%s`\n\n' "${ENABLE_IPTV}"
             cat << 'EOF'

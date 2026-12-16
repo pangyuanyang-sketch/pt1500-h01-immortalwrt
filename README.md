@@ -45,8 +45,7 @@
    - `board_variant`（仅 PT1570-H10）：`both`（默认一次同时输出 CU + CT）、`cu`（仅联通）、`ct`（仅电信）
    - `lan_ip`：默认 `192.168.1.1`（如打算当纯桥接光猫，可改为 `192.168.100.1` 避免与下游主路由冲突）
    - `hostname`：默认 `PT1500-H01` / `PT1570-H10`
-   - `singbox_version`：默认 `latest`（可选填 `prerelease`、指定版本号如 `1.14.9` 或 `feed`）
-   - `singbox_variant`：`full`（默认）或 `tiny`
+   - `singbox_version`：默认 `latest`（可选填 `prerelease`、指定版本号如 `1.14.9` 或 `feed`；统一编译 `full` 完整版）
    - `singbox_with_naive`：默认 `false`（关闭耗时 3–4 小时的 Chromium `libcronet`）
    - `enable_iptv`：是否额外编入 `luci-app-rtl9617c-iptv-v2`
    - `ssh_debug`：设为 `true` 时会在 `make defconfig` 后暂停并给出 `tmate` SSH 连接串，供手动执行 `make menuconfig`
