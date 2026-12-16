@@ -8,7 +8,7 @@
 | Workflow | 配置文件 | 对应硬件与特点 | Release Tag 前缀 |
 | --- | --- | --- | --- |
 | **Build ImmortalWrt for Youhua PT1500-H01** | `configs/pt1500-h01.config` | 友华 PT1500-H01 2.5G（纯有线，无 Wi-Fi / 无 FXS，精简掉无线与语音驱动） | `pt1500-h01-*` |
-| **Build ImmortalWrt for Youhua PT1570-H10 (Wi-Fi)** | `configs/pt1570-h10.config` | 友华 PT1570-H10 2.5G（双频 Wi-Fi 6 `RTL8852CE` + `RTL8192XBE`、`kmod-rtl9617c-wfo` + `pe-radio.bin` 无线硬件卸载、`Le964x` FXS 语音口；默认一次构建同时产出 **联通 CU** 与 **电信 CT** 两个独立镜像） | `pt1570-h10-*` |
+| **Build ImmortalWrt for Youhua PT1570-H10 (Wi-Fi)** | `configs/pt1570-h10.config` | 友华 PT1570-H10 2.5G（双频 Wi-Fi 6 + WFO 硬件卸载、`Le964x` FXS 语音口、USB 3.0 自动挂载 + `ksmbd` 共享 + `hd-idle` 休眠；默认一次同时产出 **联通 CU** 与 **电信 CT** 双镜像） | `pt1570-h10-*` |
 
 > **⚠️ PT1570-H10 联通版（CU）与电信版（CT）切勿混刷！**
 > 电信版（CT）侧边未焊接物理 LED/Wi-Fi 按键，空焊 GPIO 默认呈低电平；若刷入联通版（CU）固件，每次开机都会误判为长按按键并掉进 Failsafe 模式。刷机前请务必按机身运营商版本选择对应的 `*_cu_2p5g*` 或 `*_ct_2p5g*` 固件。
@@ -23,6 +23,7 @@
 | **光猫核心** | `rtl9617c-pon-control` + `luci-app-rtl9617c-pon` | 10G-EPON（非对称）/ XG-PON 认证、LOID/SN、A2h 光功率 DDMI 遥测、CPU 动态调频 |
 | **硬件加速** | `rtl9617c-pe-offload` + `luci-app-rtl9617c-pe` | 唤醒双核 800 MHz Taroko MIPS 协处理器（PT1570-H10 可一键切换无线 WFO 模式） |
 | **无线与语音（仅 PT1570-H10）** | `wpad-mbedtls`、`kmod-rtw89-8852ce`、`kmod-rtw89-8192xbe`、`kmod-rtl9617c-wfo`、`rtl9617c-wfo-firmware`、`luci-app-rtl9617c-fxs` | 开源双频 Wi-Fi 6 + 源码编译 `pe-radio.bin` 双核无线硬件加速 + 原生 ARM64 电话口（零 PE 占用） |
+| **USB 存储与共享（仅 PT1570-H10）** | `automount`、`ntfs3-mount`、`kmod-fs-{ext4,exfat,ntfs3,vfat}`、`luci-app-ksmbd`、`luci-app-hd-idle` | USB 硬盘自动挂载（含中文编码防乱码）、低内存高吞吐内核态 `ksmbd` SMB3 共享与硬盘闲置休眠 |
 | **流控与多业务** | `luci-app-rtl9617c-qos-v2`（含首包 DPI）、`luci-app-rtl9617c-multiwan` | 硬件 QoS 限速 + 统一光口/电口桥接与拨号业务绑定（显式排除冲突的 `mwan3`） |
 | **首页增强** | `luci-app-rtl9617c-status-temp`、`luci-app-rtl9617c-client-stats` | 首页 SoC 温度显示 + 硬件加速状态下的客户端速率/IPv6/总流量统计（零 LuCI 补丁） |
 | **透明代理** | `momo` + `luci-app-momo` + `sing-box` | 引入 [nikkinikki-org/OpenWrt-momo](https://github.com/nikkinikki-org/OpenWrt-momo)，自动追更 SagerNet 原作者最新版 `sing-box` |

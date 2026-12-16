@@ -280,6 +280,12 @@ jobs:
             "CONFIG_PACKAGE_ethtool-full=y"
             "CONFIG_PACKAGE_iperf3=y"
             "CONFIG_PACKAGE_openssh-sftp-server=y"
+            "CONFIG_PACKAGE_automount=y"
+            "CONFIG_PACKAGE_ntfs3-mount=y"
+            "CONFIG_PACKAGE_kmod-fs-ntfs3=y"
+            "CONFIG_PACKAGE_kmod-fs-ksmbd=y"
+            "CONFIG_PACKAGE_luci-app-ksmbd=y"
+            "CONFIG_PACKAGE_luci-app-hd-idle=y"
           )
 
           if [ "${BOARD_VARIANT}" = "cu" ]; then
@@ -415,6 +421,7 @@ jobs:
           - **透明代理**：`momo` + `luci-app-momo` + `sing-box`（fw4 nftables TPROXY / TUN 全内核模块）
           - **异地组网**：`zerotier` + `luci-app-zerotier`
           - **拥塞控制**：`kmod-tcp-bbr`（开机自动启用 BBR）
+          - **USB 硬盘自动挂载与 ksmbd 共享**：`automount` + `block-mount` + `ntfs3-mount`（NTFS3/exFAT/ext4/vfat + 中文编码）、`ksmbd` 内核态 SMB3 共享（`luci-app-ksmbd`）、`luci-app-hd-idle` 硬盘休眠
           - **界面与工具**：`luci-theme-argon`（内置设置，默认关在线壁纸）、`default-settings-chn`、`luci-app-watchcat`、`luci-app-autoreboot`、`luci-app-ttyd`（含 1.7.7/lws 5.1 修复补丁）、`luci-app-upnp`、`ethtool-full`、`iperf3`、`openssh-sftp-server`
 
           ### 产物文件说明（⚠️ 务必按运营商版本区分！）
