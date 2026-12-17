@@ -1,0 +1,60 @@
+{
+  "updated_at": "2026-12-17T16:37:10Z",
+  "upstreams": {
+    "rtl9617c_immortalwrt": {
+      "id": "51b21e4e40ce48382d6f04567ed535c4b0e46821",
+      "short": "51b21e4e",
+      "timestamp": "2026-12-17T12:40:24Z",
+      "summary": "rtl9617c: ni: saturate 2.5G local TX/RX with LAN DeepQ, ACE coherency, and 64K TSO"
+    },
+    "rtl9617c_packages": {
+      "id": "a1bc5775c2050d00c877aeca9698a7fb31978376",
+      "short": "a1bc5775",
+      "timestamp": "2026-12-17T13:42:29Z",
+      "summary": "chore(pon): bump rtl9617c-pon-control to r14 (4890887, ME 280/309/310 optional CREATE attrs)"
+    },
+    "rtl9617c_toys": {
+      "id": "7561dee9053e766d3a2a16adc251b62b688b3e98",
+      "short": "7561dee9",
+      "timestamp": "2026-12-13T16:57:14Z",
+      "summary": "docs: list luci-app-rtl9617c-client-stats in toys catalog"
+    },
+    "openwrt_momo": {
+      "id": "201584dde933e9b1b094bca313719466cd1a3910",
+      "short": "201584dd",
+      "timestamp": "2026-12-09T09:19:37Z",
+      "summary": "fix: keep flags interval/auto-merge only for ip/port sets"
+    },
+    "sing_box": {
+      "id": "v1.14.9",
+      "short": "v1.14.9",
+      "timestamp": "2026-12-11T00:53:01Z",
+      "summary": "1.14.9"
+    },
+    "luci_theme_argon": {
+      "id": "v3.2.2",
+      "short": "v3.2.2",
+      "timestamp": "2026-12-14T07:28:36Z",
+      "summary": "v3.2.2"
+    },
+    "unishare": {
+      "id": "7dff0a2b30fd8432489bfc0fc99d39e9d9115e50",
+      "short": "7dff0a2b",
+      "timestamp": "2025-12-05T05:27:11Z",
+      "summary": "unishare: fix path with space on webdav"
+    },
+    "webdav2": {
+      "id": "2b544bd5761cc0cc774e0d405fa17d0041c48b2b",
+      "short": "2b544bd5",
+      "timestamp": "2026-04-15T09:46:10Z",
+      "summary": "webdav2: upgrade to 4.3.2"
+    },
+    "luci_app_unishare": {
+      "id": "eb135725797c6091ecab14100cc992964b98d72a",
+      "short": "eb135725",
+      "timestamp": "2025-12-22T05:57:48Z",
+      "summary": "luci-app-unishare: fix NPE on save if path='/'"
+    }
+  },
+  "note": "baseline initialized without dispatching builds"
+}
