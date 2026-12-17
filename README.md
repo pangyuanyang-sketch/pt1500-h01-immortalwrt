@@ -1,17 +1,18 @@
-# Youhua RTL9617C (PT1500-H01 / PT1570-H10) — ImmortalWrt 云编译仓库
+# Youhua RTL9617C (PT1500-H01 / PT1570-H10 CU) — ImmortalWrt 云编译仓库
 
-面向 **友华 PT1500-H01 2.5G（纯有线）** 与 **友华 PT1570-H10 2.5G（双频 Wi-Fi 6 + 开源 WFO 硬件加速）** 的独立 GitHub Actions 云编译仓库。  
+面向 **友华 PT1500-H01 2.5G（纯有线）** 与 **友华 PT1570-H10-CU 2.5G（联通版，双频 Wi-Fi 6 + 开源 WFO 硬件加速）** 的独立 GitHub Actions 云编译仓库。  
 每次编译自动拉取上游 [crysister/rtl9617c-immortalwrt](https://github.com/crysister/rtl9617c-immortalwrt)（`master` 分支，Linux 6.18）、[crysister/rtl9617c-packages](https://github.com/crysister/rtl9617c-packages)、最新版 [SagerNet/sing-box](https://github.com/SagerNet/sing-box/releases) 及最新版 [jerrykuku/luci-theme-argon](https://github.com/jerrykuku/luci-theme-argon/releases)，并将固件自动发布至本仓库 **Releases**。
 
-## 支持机型与独立 Workflow
+## 支持机型与 Workflow
 
-| Workflow | 配置文件 | 对应硬件与特点 | Release Tag 前缀 |
+| Workflow | 配置文件 / 脚本 | 对应硬件与特点 | Release Tag 前缀 |
 | --- | --- | --- | --- |
 | **Build ImmortalWrt for Youhua PT1500-H01** | `configs/pt1500-h01.config` | 友华 PT1500-H01 2.5G（纯有线，无 Wi-Fi / 无 FXS，精简掉无线与语音驱动） | `pt1500-h01-*` |
-| **Build ImmortalWrt for Youhua PT1570-H10 (Wi-Fi)** | `configs/pt1570-h10.config` | 友华 PT1570-H10 2.5G（双频 Wi-Fi 6 + WFO 硬件卸载、`Le964x` FXS 语音口、USB 3.0 自动挂载 + `unishare` 统一文件共享（Samba4 + WebDAV2）+ `hd-idle` 休眠；默认一次同时产出 **联通 CU** 与 **电信 CT** 双镜像） | `pt1570-h10-*` |
+| **Build ImmortalWrt for Youhua PT1570-H10 CU (Wi-Fi)** | `configs/pt1570-h10.config` | 友华 PT1570-H10-CU 2.5G（**仅联通版 CU**；双频 Wi-Fi 6 + WFO 硬件卸载、`Le964x` FXS 语音口、USB 3.0 自动挂载 + `unishare` 统一文件共享（Samba4 + WebDAV2）+ `hd-idle` 休眠） | `pt1570-h10-cu-*` |
+| **Watch Upstream & Auto Build (PT1570-H10 CU + PT1500-H01)** | `scripts/watch-upstream.py` | 每小时自动监控上游仓库更新，检测到新提交后自动触发上述两套固件编译（状态保存在独立分支 `upstream-state`，不污染 `main`） | 自动调度 |
 
-> **⚠️ PT1570-H10 联通版（CU）与电信版（CT）切勿混刷！**
-> 电信版（CT）侧边未焊接物理 LED/Wi-Fi 按键，空焊 GPIO 默认呈低电平；若刷入联通版（CU）固件，每次开机都会误判为长按按键并掉进 Failsafe 模式。刷机前请务必按机身运营商版本选择对应的 `*_cu_2p5g*` 或 `*_ct_2p5g*` 固件。
+> **⚠️ PT1570-H10 仅编译联通版（CU），切勿刷入电信版（CT）！**
+> 电信版（CT）侧边未焊接物理 LED/Wi-Fi 按键，空焊 GPIO 默认呈低电平；若误刷联通版（CU）固件，每次开机都会误判为长按按键并掉进 Failsafe 模式。本仓库已移除电信版构建目标。
 
 ## 定位与共用内置清单
 
@@ -36,13 +37,24 @@
 > - **默认编译 `full` 全协议版（跳过耗时 3–4 小时的 Chromium `libcronet`）**：完整保留 `with_acme`、`with_clash_api`、`with_cloudflared`、`with_dhcp`、`with_gvisor`、`with_openconnect`、`with_openvpn`、`with_quic`、`with_tailscale`、`with_usbip`、`with_utls`、`with_wireguard` 全部 12 项 Go 原生特性，整机编译仅需约 30–45 分钟。
 > - 若确需 NaiveProxy 出站，触发 Actions 时勾选 `singbox_with_naive=true` 即可启用 `libcronet`（构建耗时会显著增加）。
 
-## 如何触发云编译
+## 自动追更与手动触发云编译
 
+### 自动巡检追更（默认开启）
+- **Watch Upstream & Auto Build** 工作流每小时第 15 分钟自动调用 `scripts/watch-upstream.py`，对比以下上游仓的最新提交/正式版与 `upstream-state` 分支记录的基线：
+  - `crysister/rtl9617c-immortalwrt` (`master`)、`crysister/rtl9617c-packages` (`main`)、`crysister/rtl9617c-toys` (`main`)
+  - `nikkinikki-org/OpenWrt-momo` (`main`)、`SagerNet/sing-box`（最新正式版）、`jerrykuku/luci-theme-argon`（最新正式版）
+  - `linkease/nas-packages`（`unishare` / `webdav2` 路径）与 `linkease/nas-packages-luci`（`luci-app-unishare` 路径）
+- 任一上游更新后，若当前无编译任务在运行且距离最新提交已过 **10 分钟防抖静默期**（避免主仓与 `packages` 连续推送拆成两次编译），即自动同时发起 **PT1570-H10 CU** 与 **PT1500-H01** 编译（默认带 `enable_iptv=true`）。
+- 也可在本地随时演练检查：
+  ```sh
+  python3 scripts/watch-upstream.py --state-file /tmp/state.json --dry-run
+  ```
+
+### 手动触发云编译
 1. 打开本仓库的 **Actions** 页面，按需选择对应机型工作流：
    - **Build ImmortalWrt for Youhua PT1500-H01**
-   - **Build ImmortalWrt for Youhua PT1570-H10 (Wi-Fi)**
+   - **Build ImmortalWrt for Youhua PT1570-H10 CU (Wi-Fi)**
 2. 点击 **Run workflow**，按需确认参数：
-   - `board_variant`（仅 PT1570-H10）：`both`（默认一次同时输出 CU + CT）、`cu`（仅联通）、`ct`（仅电信）
    - `lan_ip`：默认 `192.168.1.1`（如打算当纯桥接光猫，可改为 `192.168.100.1` 避免与下游主路由冲突）
    - `hostname`：默认 `PT1500-H01` / `PT1570-H10`
    - `singbox_version`：默认 `latest`（可选填 `prerelease`、指定版本号如 `1.14.9` 或 `feed`；统一编译 `full` 完整版）
@@ -69,12 +81,14 @@
 .
 ├── .github/workflows/
 │   ├── build-pt1500-h01.yml                # PT1500-H01 纯有线云编译 & 自动 Release 流水线
-│   └── build-pt1570-h10.yml                # PT1570-H10 (Wi-Fi 6 + WFO) 独立云编译 & 自动 Release 流水线
+│   ├── build-pt1570-h10.yml                # PT1570-H10-CU (联通版 Wi-Fi 6 + WFO) 云编译 & 自动 Release 流水线
+│   └── watch-upstream.yml                  # 每小时上游更新监控 & 自动触发双机编译流水线
 ├── configs/
 │   ├── pt1500-h01.config                   # PT1500-H01 编译配置种子
-│   └── pt1570-h10.config                   # PT1570-H10 (CU+CT 双变体 + Wi-Fi 6 + WFO + FXS) 配置种子
+│   └── pt1570-h10.config                   # PT1570-H10-CU (仅联通版 + Wi-Fi 6 + WFO + FXS + UniShare) 配置种子
 ├── files/etc/uci-defaults/                 # 固件内置首次启动脚本（默认切换 Argon 主题）
 └── scripts/
     ├── diy-part1.sh                        # feeds update 前置脚本（注入 momo 源）
-    └── diy-part2.sh                        # feeds install 后置脚本（更新 rtl9617c 包、同步最新 sing-box 与 Argon、上游补丁）
+    ├── diy-part2.sh                        # feeds install 后置脚本（更新 rtl9617c 包、同步最新 sing-box/Argon/UniShare、上游补丁）
+    └── watch-upstream.py                   # 上游提交/发布检测、防抖与双机工作流触发脚本
 ```

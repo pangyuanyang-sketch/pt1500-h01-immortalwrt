@@ -1,0 +1,119 @@
+name: Watch Upstream & Auto Build (PT1570-H10 CU + PT1500-H01)
+
+on:
+  schedule:
+    # 每小时第 15 分钟自动巡检一次上游更新（如刚提交 <10 分钟则自动等待下轮防抖，正在编译时自动顺延）
+    - cron: '15 * * * *'
+
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '仅检查上游变化（不触发编译，也不更新状态基线）'
+        required: false
+        default: false
+        type: boolean
+      force_dispatch:
+        description: '忽略状态与防抖静默期，立即强制触发 PT1570-H10 CU + PT1500-H01 编译'
+        required: false
+        default: false
+        type: boolean
+      init_state_only:
+        description: '仅将当前上游最新提交写入基线（不触发编译）'
+        required: false
+        default: false
+        type: boolean
+      enable_iptv:
+        description: '自动触发编译时是否内置 IPTV v2 套件 (luci-app-rtl9617c-iptv-v2)'
+        required: false
+        default: true
+        type: boolean
+      quiet_minutes:
+        description: '上游提交后的防抖静默等待分钟数（避免主仓与 packages 连续推送被拆成两次编译）'
+        required: false
+        default: '10'
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: watch-upstream
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Shanghai
+  STATE_BRANCH: upstream-state
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Load previous upstream state
+        run: |
+          mkdir -p /tmp/upstream-state
+          if git fetch --depth=1 origin "${STATE_BRANCH}" >/dev/null 2>&1; then
+            if git show FETCH_HEAD:state.json > /tmp/upstream-state/state.json 2>/dev/null; then
+              echo ">>> Loaded state.json from branch ${STATE_BRANCH}:"
+              cat /tmp/upstream-state/state.json
+            else
+              rm -f /tmp/upstream-state/state.json
+              echo ">>> Branch ${STATE_BRANCH} exists but state.json not found."
+            fi
+          else
+            echo ">>> Branch ${STATE_BRANCH} does not exist yet (first run)."
+          fi
+
+      - name: Check upstream updates and dispatch builds
+        id: watch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          FORCE_DISPATCH: ${{ inputs.force_dispatch || 'false' }}
+          INIT_STATE_ONLY: ${{ inputs.init_state_only || 'false' }}
+          ENABLE_IPTV: ${{ github.event_name == 'workflow_dispatch' && inputs.enable_iptv == false && 'false' || 'true' }}
+          QUIET_MINUTES: ${{ inputs.quiet_minutes || '10' }}
+        run: |
+          ARGS=(
+            --state-file /tmp/upstream-state/state.json
+            --target-repo "${GITHUB_REPOSITORY}"
+            --target-ref main
+            --enable-iptv "${ENABLE_IPTV}"
+            --quiet-minutes "${QUIET_MINUTES}"
+          )
+          [ "${DRY_RUN}" = "true" ] && ARGS+=(--dry-run)
+          [ "${FORCE_DISPATCH}" = "true" ] && ARGS+=(--force)
+          [ "${INIT_STATE_ONLY}" = "true" ] && ARGS+=(--init-state)
+
+          python3 scripts/watch-upstream.py "${ARGS[@]}"
+
+      - name: Persist updated upstream state to orphan branch
+        if: steps.watch.outputs.state_changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git fetch --depth=1 origin "${STATE_BRANCH}" >/dev/null 2>&1; then
+            git checkout -B "${STATE_BRANCH}" FETCH_HEAD
+          else
+            git checkout --orphan "${STATE_BRANCH}"
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          cp /tmp/upstream-state/state.json state.json
+          git add state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(state): update upstream baseline ($(date +%Y-%m-%d_%H:%M:%S))"
+            git push origin "${STATE_BRANCH}"
+            echo ">>> Updated ${STATE_BRANCH}:state.json"
+          else
+            echo ">>> state.json unchanged; skipping push."
+          fi
