@@ -253,8 +253,10 @@ jobs:
             "CONFIG_PACKAGE_automount=y"
             "CONFIG_PACKAGE_ntfs3-mount=y"
             "CONFIG_PACKAGE_kmod-fs-ntfs3=y"
-            "CONFIG_PACKAGE_kmod-fs-ksmbd=y"
-            "CONFIG_PACKAGE_luci-app-ksmbd=y"
+            "CONFIG_PACKAGE_unishare=y"
+            "CONFIG_PACKAGE_samba4-server=y"
+            "CONFIG_PACKAGE_webdav2=y"
+            "CONFIG_PACKAGE_luci-app-unishare=y"
             "CONFIG_PACKAGE_luci-app-hd-idle=y"
           )
 
@@ -285,7 +287,7 @@ jobs:
             MISSING=1
           fi
 
-          for forbidden in "CONFIG_PACKAGE_sing-box-tiny=y" "CONFIG_PACKAGE_mwan3=y" "CONFIG_PACKAGE_luci-app-mwan3=y" "CONFIG_PACKAGE_luci-app-attendedsysupgrade=y"; do
+          for forbidden in "CONFIG_PACKAGE_sing-box-tiny=y" "CONFIG_PACKAGE_ksmbd-server=y" "CONFIG_PACKAGE_luci-app-ksmbd=y" "CONFIG_PACKAGE_mwan3=y" "CONFIG_PACKAGE_luci-app-mwan3=y" "CONFIG_PACKAGE_luci-app-attendedsysupgrade=y"; do
             if grep -qx "${forbidden}" .config; then
               echo "[FORBIDDEN] ${forbidden} should not be enabled!"
               MISSING=1
@@ -304,17 +306,18 @@ jobs:
         uses: actions/cache@v4
         with:
           path: immortalwrt/dl
-          key: dl-rtl9617c-pt1570-full-${{ inputs.singbox_with_naive || 'false' }}-${{ env.SINGBOX_RESOLVED_VERSION }}-${{ hashFiles('configs/pt1570-h10.config', 'immortalwrt/feeds.conf.default') }}
+          key: dl-v2-rtl9617c-pt1570-full-${{ inputs.singbox_with_naive || 'false' }}-${{ env.SINGBOX_RESOLVED_VERSION }}-${{ hashFiles('configs/pt1570-h10.config', 'immortalwrt/feeds.conf.default') }}
           restore-keys: |
-            dl-rtl9617c-pt1570-full-
-            dl-rtl9617c-
+            dl-v2-rtl9617c-pt1570-full-
+            dl-v2-rtl9617c-
 
       - name: Download package sources
         working-directory: immortalwrt
         run: |
           make download -j8
-          find dl -size -1024c -exec ls -l {} \;
-          find dl -size -1024c -exec rm -f {} \;
+          # 仅清理 dl/ 顶层损坏的源码压缩包，绝不递归删除 dl/go-mod-cache/ 内的 Go 源码文件
+          find dl -maxdepth 1 -type f -size -1024c -exec ls -l {} \;
+          find dl -maxdepth 1 -type f -size -1024c -exec rm -f {} \;
           make download -j1 V=s
 
       - name: Compile ImmortalWrt firmware
@@ -379,7 +382,7 @@ jobs:
           - **透明代理**：`momo` + `luci-app-momo` + `sing-box`（fw4 nftables TPROXY / TUN 全内核模块）
           - **异地组网**：`zerotier` + `luci-app-zerotier`
           - **拥塞控制**：`kmod-tcp-bbr`（开机自动启用 BBR）
-          - **USB 硬盘自动挂载与 ksmbd 共享**：`automount` + `block-mount` + `ntfs3-mount`（NTFS3/exFAT/ext4/vfat + 中文编码）、`ksmbd` 内核态 SMB3 共享（`luci-app-ksmbd`）、`luci-app-hd-idle` 硬盘休眠
+          - **USB 硬盘自动挂载与统一文件共享**：`automount` + `block-mount` + `ntfs3-mount`（NTFS3/exFAT/ext4/vfat + 中文编码）、`luci-app-unishare`（图形化用户管理 + Samba4 + WebDAV2）、`luci-app-hd-idle` 硬盘休眠
           - **界面与工具**：`luci-theme-argon`（内置设置，默认关在线壁纸）、`default-settings-chn`、`luci-app-watchcat`、`luci-app-autoreboot`、`luci-app-ttyd`（含 1.7.7/lws 5.1 修复补丁）、`luci-app-upnp`、`ethtool-full`、`iperf3`、`openssh-sftp-server`
 
           ### 产物文件说明（⚠️ 务必按运营商版本区分！）

@@ -163,6 +163,58 @@ sync_argon_upstream() {
   [ -n "${GITHUB_ENV:-}" ] && echo "ARGON_RESOLVED_VERSION=${final_ver}" >> "${GITHUB_ENV}"
 }
 
+sync_unishare_packages() {
+  echo ">>> [diy-part2] 按需拉取 linkease 统一文件共享套件 (unishare / webdav2 / luci-app-unishare)..."
+
+  local tmp_nas_dir
+  tmp_nas_dir="$(mktemp -d)"
+  if git clone --depth=1 --filter=blob:none --sparse -b master \
+    https://github.com/linkease/nas-packages.git "${tmp_nas_dir}" && \
+    git -C "${tmp_nas_dir}" sparse-checkout set network/services/unishare network/services/webdav2 && \
+    [ -f "${tmp_nas_dir}/network/services/unishare/Makefile" ] && \
+    [ -f "${tmp_nas_dir}/network/services/webdav2/Makefile" ]; then
+    rm -rf package/unishare package/webdav2
+    cp -a "${tmp_nas_dir}/network/services/unishare" package/unishare
+    cp -a "${tmp_nas_dir}/network/services/webdav2" package/webdav2
+  else
+    rm -rf "${tmp_nas_dir}"
+    echo "::error::拉取 linkease/nas-packages (unishare / webdav2) 失败"
+    exit 1
+  fi
+  rm -rf "${tmp_nas_dir}"
+
+  local tmp_nas_luci_dir
+  tmp_nas_luci_dir="$(mktemp -d)"
+  if git clone --depth=1 --filter=blob:none --sparse -b main \
+    https://github.com/linkease/nas-packages-luci.git "${tmp_nas_luci_dir}" && \
+    git -C "${tmp_nas_luci_dir}" sparse-checkout set luci/luci-app-unishare && \
+    [ -f "${tmp_nas_luci_dir}/luci/luci-app-unishare/Makefile" ]; then
+    rm -rf package/luci-app-unishare
+    cp -a "${tmp_nas_luci_dir}/luci/luci-app-unishare" package/luci-app-unishare
+
+    # 适配 ImmortalWrt APK v3 版本规范并补全 Lua CBI 运行时依赖
+    sed -i 's/\r$//' package/luci-app-unishare/Makefile
+    sed -i -E \
+      -e 's|^PKG_VERSION:=([0-9]+\.[0-9]+\.[0-9]+)-r([0-9]+)$|PKG_VERSION:=\1|' \
+      -e 's|^PKG_RELEASE:=[[:space:]]*$|PKG_RELEASE:=1|' \
+      -e 's|^LUCI_DEPENDS:=\+unishare[[:space:]]*$|LUCI_DEPENDS:=+unishare +luci-compat +luci-lua-runtime|' \
+      package/luci-app-unishare/Makefile
+
+    # 去除与 po/zh_Hans 重复的旧版 po/zh-cn，避免翻译包重复警告
+    if [ -d package/luci-app-unishare/po/zh_Hans ] && [ -e package/luci-app-unishare/po/zh-cn ]; then
+      rm -rf package/luci-app-unishare/po/zh-cn
+    fi
+  else
+    rm -rf "${tmp_nas_luci_dir}"
+    echo "::error::拉取 linkease/nas-packages-luci (luci-app-unishare) 失败"
+    exit 1
+  fi
+  rm -rf "${tmp_nas_luci_dir}"
+
+  rm -rf tmp/.packageinfo tmp/.config-package.in
+  echo ">>> [diy-part2] 已就绪: package/unishare, package/webdav2, package/luci-app-unishare"
+}
+
 apply_package_fixes() {
   echo ">>> [diy-part2] 应用已知上游包稳定性补丁..."
 
@@ -224,6 +276,7 @@ EOF
 
 sync_singbox_upstream
 sync_argon_upstream
+sync_unishare_packages
 apply_package_fixes
 
 echo ">>> [diy-part2] 设定默认 LAN IP: ${LAN_IP}, 主机名: ${HOSTNAME}"

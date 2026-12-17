@@ -254,18 +254,19 @@ jobs:
         uses: actions/cache@v4
         with:
           path: immortalwrt/dl
-          key: dl-rtl9617c-full-${{ inputs.singbox_with_naive || 'false' }}-${{ env.SINGBOX_RESOLVED_VERSION }}-${{ hashFiles('configs/pt1500-h01.config', 'immortalwrt/feeds.conf.default') }}
+          key: dl-v2-rtl9617c-full-${{ inputs.singbox_with_naive || 'false' }}-${{ env.SINGBOX_RESOLVED_VERSION }}-${{ hashFiles('configs/pt1500-h01.config', 'immortalwrt/feeds.conf.default') }}
           restore-keys: |
-            dl-rtl9617c-full-${{ env.SINGBOX_RESOLVED_VERSION }}-
-            dl-rtl9617c-full-
-            dl-rtl9617c-
+            dl-v2-rtl9617c-full-${{ env.SINGBOX_RESOLVED_VERSION }}-
+            dl-v2-rtl9617c-full-
+            dl-v2-rtl9617c-
 
       - name: Download package sources
         working-directory: immortalwrt
         run: |
           make download -j8
-          find dl -size -1024c -exec ls -l {} \;
-          find dl -size -1024c -exec rm -f {} \;
+          # 仅清理 dl/ 顶层损坏的源码压缩包，绝不递归删除 dl/go-mod-cache/ 内的 Go 源码文件
+          find dl -maxdepth 1 -type f -size -1024c -exec ls -l {} \;
+          find dl -maxdepth 1 -type f -size -1024c -exec rm -f {} \;
           make download -j1 V=s
 
       - name: Compile ImmortalWrt firmware
