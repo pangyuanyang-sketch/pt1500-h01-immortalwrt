@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-18T12:44:23Z",
+  "updated_at": "2026-12-18T18:03:24Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "04c705cae07be765543f734d4dc86410cea87ab0",
-      "short": "04c705ca",
-      "timestamp": "2026-12-18T12:37:43Z",
-      "summary": "rtl9617c: ni: split ACE coherency into ace_rx=1 and ace_tx=0"
+      "id": "1c2d2edb4a7def3a1f161c572daeab02048706ea",
+      "short": "1c2d2edb",
+      "timestamp": "2026-12-18T13:49:50Z",
+      "summary": "feeds: bump packages to a8bb6e7864de to disable dead Rust 1.96.1 ci-llvm download"
     },
     "rtl9617c_packages": {
-      "id": "0f223e0958e0725edd21b5ea8c4c9274a493b3ed",
-      "short": "0f223e09",
-      "timestamp": "2026-12-18T12:08:24Z",
-      "summary": "ci: enable ucode socket module, add audit NAS/Syslog E2E tests & ucode forward-ref gate"
+      "id": "95d1d56970425b2c183fac651ab393f460aa85df",
+      "short": "95d1d569",
+      "timestamp": "2026-12-18T13:47:48Z",
+      "summary": "chore(pon): bump rtl9617c-pon-control to r16 (fc9d502, conditional rust/host fallback)"
     },
     "rtl9617c_toys": {
       "id": "d51f68d5aafefee24d63b0075a71a3d092abe592",
@@ -56,7 +56,7 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-18T12:44:23Z",
+  "last_dispatched_at": "2026-12-18T18:03:24Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
@@ -65,34 +65,18 @@
     {
       "key": "rtl9617c_immortalwrt",
       "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "51b21e4e",
-      "to": "04c705ca",
-      "timestamp": "2026-12-18T12:37:43Z",
-      "summary": "rtl9617c: ni: split ACE coherency into ace_rx=1 and ace_tx=0"
+      "from": "04c705ca",
+      "to": "1c2d2edb",
+      "timestamp": "2026-12-18T13:49:50Z",
+      "summary": "feeds: bump packages to a8bb6e7864de to disable dead Rust 1.96.1 ci-llvm download"
     },
     {
       "key": "rtl9617c_packages",
       "label": "crysister/rtl9617c-packages (main)",
-      "from": "0f2357de",
-      "to": "0f223e09",
-      "timestamp": "2026-12-18T12:08:24Z",
-      "summary": "ci: enable ucode socket module, add audit NAS/Syslog E2E tests & ucode forward-ref gate"
-    },
-    {
-      "key": "rtl9617c_toys",
-      "label": "crysister/rtl9617c-toys (main)",
-      "from": "29ee3e12",
-      "to": "d51f68d5",
-      "timestamp": "2026-12-18T07:03:01Z",
-      "summary": "client-stats: add OpenWrt scan.mk buildroot signature & CI guard (1.0.0-r2)"
-    },
-    {
-      "key": "sing_box",
-      "label": "SagerNet/sing-box (latest release)",
-      "from": "v1.14.9",
-      "to": "v1.14.10",
-      "timestamp": "2026-12-18T08:28:58Z",
-      "summary": "1.14.10"
+      "from": "0f223e09",
+      "to": "95d1d569",
+      "timestamp": "2026-12-18T13:47:48Z",
+      "summary": "chore(pon): bump rtl9617c-pon-control to r16 (fc9d502, conditional rust/host fallback)"
     }
   ]
 }
