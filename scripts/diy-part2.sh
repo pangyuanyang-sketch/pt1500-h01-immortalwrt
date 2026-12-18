@@ -272,6 +272,20 @@ EOF
     find feeds/luci/modules/luci-mod-status -type f -name "10_system.js" \
       -exec sed -i "s/(\(luciversion || ''\))/(\1) + (' \/ ${HOSTNAME}-${BUILD_DATE_TAG}')/g" {} +
   fi
+
+  # 6. 复用 Runner 预装的 rustup 工具链，过滤 rtl9617c-pon-control 的 rust/host 源码构建依赖
+  #    避免每次云编译额外从源码构建 OpenWrt rust/host（多耗 30-60 分钟且易受 download-ci-llvm 影响），
+  #    同时保留其 CARGO_HOME=$(DL_DIR)/cargo 缓存优化。
+  local pon_ctrl_mk="feeds/rtl9617c/rtl9617c-pon-control/Makefile"
+  if [ -f "${pon_ctrl_mk}" ] && grep -Eq '^PKG_BUILD_DEPENDS.*rust/host' "${pon_ctrl_mk}"; then
+    sed -i -E \
+      -e '/^PKG_BUILD_DEPENDS[[:space:]]*[:+]?=[[:space:]]*rust\/host[[:space:]]*$/d' \
+      -e 's#(^PKG_BUILD_DEPENDS[[:space:]]*[:+]?=.*)[[:space:]]+rust/host([[:space:]]|$)#\1\2#g' \
+      -e 's#(^PKG_BUILD_DEPENDS[[:space:]]*[:+]?=[[:space:]]*)rust/host[[:space:]]+#\1#g' \
+      "${pon_ctrl_mk}"
+    rm -rf tmp/.packageinfo tmp/.config-package.in tmp/info/.packageinfo-*rtl9617c-pon-control*
+    echo ">>> [fix] Removed rust/host from rtl9617c-pon-control PKG_BUILD_DEPENDS (using preinstalled rustup)."
+  fi
 }
 
 sync_singbox_upstream
