@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-17T21:14:40Z",
+  "updated_at": "2026-12-18T12:44:23Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "51b21e4e40ce48382d6f04567ed535c4b0e46821",
-      "short": "51b21e4e",
-      "timestamp": "2026-12-17T12:40:24Z",
-      "summary": "rtl9617c: ni: saturate 2.5G local TX/RX with LAN DeepQ, ACE coherency, and 64K TSO"
+      "id": "04c705cae07be765543f734d4dc86410cea87ab0",
+      "short": "04c705ca",
+      "timestamp": "2026-12-18T12:37:43Z",
+      "summary": "rtl9617c: ni: split ACE coherency into ace_rx=1 and ace_tx=0"
     },
     "rtl9617c_packages": {
-      "id": "0f2357de67175d0e69e18fd05969ef24df3a39c6",
-      "short": "0f2357de",
-      "timestamp": "2026-12-17T17:03:27Z",
-      "summary": "chore(multiwan): bump submodule to d9eb52f (v2.4.0-r4, pure L2 bridge HW offload & IPTV mcast_hw)"
+      "id": "0f223e0958e0725edd21b5ea8c4c9274a493b3ed",
+      "short": "0f223e09",
+      "timestamp": "2026-12-18T12:08:24Z",
+      "summary": "ci: enable ucode socket module, add audit NAS/Syslog E2E tests & ucode forward-ref gate"
     },
     "rtl9617c_toys": {
-      "id": "29ee3e128d3594f45159b99c9df514141ea015cb",
-      "short": "29ee3e12",
-      "timestamp": "2026-12-17T17:01:40Z",
-      "summary": "pon-bridge: add luci-app-rtl9617c-pon-bridge hardware L2 bridge assistant (1.0.0-r1)"
+      "id": "d51f68d5aafefee24d63b0075a71a3d092abe592",
+      "short": "d51f68d5",
+      "timestamp": "2026-12-18T07:03:01Z",
+      "summary": "client-stats: add OpenWrt scan.mk buildroot signature & CI guard (1.0.0-r2)"
     },
     "openwrt_momo": {
       "id": "201584dde933e9b1b094bca313719466cd1a3910",
@@ -26,10 +26,10 @@
       "summary": "fix: keep flags interval/auto-merge only for ip/port sets"
     },
     "sing_box": {
-      "id": "v1.14.9",
-      "short": "v1.14.9",
-      "timestamp": "2026-12-11T00:53:01Z",
-      "summary": "1.14.9"
+      "id": "v1.14.10",
+      "short": "v1.14.10",
+      "timestamp": "2026-12-18T08:28:58Z",
+      "summary": "1.14.10"
     },
     "luci_theme_argon": {
       "id": "v3.2.2",
@@ -56,27 +56,43 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-17T21:14:40Z",
+  "last_dispatched_at": "2026-12-18T12:44:23Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
   ],
   "last_changes": [
     {
+      "key": "rtl9617c_immortalwrt",
+      "label": "crysister/rtl9617c-immortalwrt (master)",
+      "from": "51b21e4e",
+      "to": "04c705ca",
+      "timestamp": "2026-12-18T12:37:43Z",
+      "summary": "rtl9617c: ni: split ACE coherency into ace_rx=1 and ace_tx=0"
+    },
+    {
       "key": "rtl9617c_packages",
       "label": "crysister/rtl9617c-packages (main)",
-      "from": "a1bc5775",
-      "to": "0f2357de",
-      "timestamp": "2026-12-17T17:03:27Z",
-      "summary": "chore(multiwan): bump submodule to d9eb52f (v2.4.0-r4, pure L2 bridge HW offload & IPTV mcast_hw)"
+      "from": "0f2357de",
+      "to": "0f223e09",
+      "timestamp": "2026-12-18T12:08:24Z",
+      "summary": "ci: enable ucode socket module, add audit NAS/Syslog E2E tests & ucode forward-ref gate"
     },
     {
       "key": "rtl9617c_toys",
       "label": "crysister/rtl9617c-toys (main)",
-      "from": "7561dee9",
-      "to": "29ee3e12",
-      "timestamp": "2026-12-17T17:01:40Z",
-      "summary": "pon-bridge: add luci-app-rtl9617c-pon-bridge hardware L2 bridge assistant (1.0.0-r1)"
+      "from": "29ee3e12",
+      "to": "d51f68d5",
+      "timestamp": "2026-12-18T07:03:01Z",
+      "summary": "client-stats: add OpenWrt scan.mk buildroot signature & CI guard (1.0.0-r2)"
+    },
+    {
+      "key": "sing_box",
+      "label": "SagerNet/sing-box (latest release)",
+      "from": "v1.14.9",
+      "to": "v1.14.10",
+      "timestamp": "2026-12-18T08:28:58Z",
+      "summary": "1.14.10"
     }
   ]
 }
