@@ -2,8 +2,8 @@ name: Watch Upstream & Auto Build (PT1570-H10 CU + PT1500-H01)
 
 on:
   schedule:
-    # 每小时第 15 分钟自动巡检一次上游更新（如刚提交 <10 分钟则自动等待下轮防抖，正在编译时自动顺延）
-    - cron: '15 * * * *'
+    # 避开整点/整刻钟拥堵，在每小时第 07、37 分钟错峰巡检上游更新（定时默认 10 分钟防抖，正在编译时自动顺延）
+    - cron: '7,37 * * * *'
 
   workflow_dispatch:
     inputs:
@@ -28,9 +28,9 @@ on:
         default: true
         type: boolean
       quiet_minutes:
-        description: '上游提交后的防抖静默等待分钟数（避免主仓与 packages 连续推送被拆成两次编译）'
+        description: '手动触发防抖静默分钟数（默认 0=有更新立即编译；定时巡检固定使用 10 分钟防抖）'
         required: false
-        default: '10'
+        default: '0'
         type: string
 
 permissions:
@@ -80,7 +80,7 @@ jobs:
           FORCE_DISPATCH: ${{ inputs.force_dispatch || 'false' }}
           INIT_STATE_ONLY: ${{ inputs.init_state_only || 'false' }}
           ENABLE_IPTV: ${{ github.event_name == 'workflow_dispatch' && inputs.enable_iptv == false && 'false' || 'true' }}
-          QUIET_MINUTES: ${{ inputs.quiet_minutes || '10' }}
+          QUIET_MINUTES: ${{ github.event_name == 'schedule' && '10' || inputs.quiet_minutes || '0' }}
         run: |
           ARGS=(
             --state-file /tmp/upstream-state/state.json

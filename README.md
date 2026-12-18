@@ -40,11 +40,11 @@
 ## 自动追更与手动触发云编译
 
 ### 自动巡检追更（默认开启）
-- **Watch Upstream & Auto Build** 工作流每小时第 15 分钟自动调用 `scripts/watch-upstream.py`，对比以下上游仓的最新提交/正式版与 `upstream-state` 分支记录的基线：
+- **Watch Upstream & Auto Build** 工作流在每小时第 `07`、`37` 分钟错峰自动调用 `scripts/watch-upstream.py`，对比以下上游仓的最新提交/正式版与 `upstream-state` 分支记录的基线：
   - `crysister/rtl9617c-immortalwrt` (`master`)、`crysister/rtl9617c-packages` (`main`)、`crysister/rtl9617c-toys` (`main`)
   - `nikkinikki-org/OpenWrt-momo` (`main`)、`SagerNet/sing-box`（最新正式版）、`jerrykuku/luci-theme-argon`（最新正式版）
   - `linkease/nas-packages`（`unishare` / `webdav2` 路径）与 `linkease/nas-packages-luci`（`luci-app-unishare` 路径）
-- 任一上游更新后，若当前无编译任务在运行且距离最新提交已过 **10 分钟防抖静默期**（避免主仓与 `packages` 连续推送拆成两次编译），即自动同时发起 **PT1570-H10 CU** 与 **PT1500-H01** 编译（默认带 `enable_iptv=true`）。
+- 任一上游更新后，若当前无编译任务在运行且距离最新提交已过 **10 分钟防抖静默期**（手动点击 `Run workflow` 时默认 0 分钟静默，有更新即刻开编），即自动同时发起 **PT1570-H10 CU** 与 **PT1500-H01** 编译（默认带 `enable_iptv=true`）。
 - 也可在本地随时演练检查：
   ```sh
   python3 scripts/watch-upstream.py --state-file /tmp/state.json --dry-run
