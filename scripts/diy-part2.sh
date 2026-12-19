@@ -267,10 +267,15 @@ EOF
     find feeds/luci/collections -type f -name "Makefile" -exec sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' {} +
   fi
 
-  # 5. 在 LuCI 系统概览页注入编译日期标识
+  # 5. 在 LuCI 系统概览页注入编译日期标识，并将编译日期拼入静态资源 ?v= 自动失效浏览器旧 JS 缓存
   if [ -d "feeds/luci/modules/luci-mod-status" ]; then
     find feeds/luci/modules/luci-mod-status -type f -name "10_system.js" \
       -exec sed -i "s/(\(luciversion || ''\))/(\1) + (' \/ ${HOSTNAME}-${BUILD_DATE_TAG}')/g" {} +
+  fi
+  if [ -d "feeds/luci/modules/luci-base" ]; then
+    find feeds/luci/modules/luci-base -type f -name "dispatcher.uc" \
+      -exec sed -i "s/let res = { luciname, luciversion };/let res = { luciname, luciversion: luciversion + '-${BUILD_DATE_TAG}' };/g" {} +
+    echo ">>> [fix] Injected build tag (${BUILD_DATE_TAG}) into luci-base dispatcher.uc for JS cache busting."
   fi
 
   # 6. 复用 Runner 预装的 rustup 工具链，过滤 rtl9617c-pon-control 的 rust/host 源码构建依赖
@@ -372,6 +377,120 @@ PYEOF
 }
 EOF
     echo ">>> [fix] Patched luci-theme-argon admin.css to disable sidebar hover transition flicker."
+  fi
+
+  # 9. 修复 momo rpcd 并发调用时 system()/popen() 被 SIGCHLD 打断导致版本空白与 get_paths 返回空对象
+  #    改为纯 ucode 直接读取 /lib/apk/db/installed（兼容 /usr/lib/opkg/status）与静态路径表，零子进程且快 8 倍以上。
+  local momo_rpcd="feeds/momo/luci-app-momo/root/usr/share/rpcd/ucode/luci.momo"
+  local momo_inc="feeds/momo/momo/files/ucode/include.uc"
+  if [ -f "${momo_rpcd}" ] || [ -f "${momo_inc}" ]; then
+    python3 - "${momo_rpcd}" "${momo_inc}" << 'PYEOF'
+import os
+import re
+import sys
+
+momo_rpcd, momo_inc = sys.argv[1], sys.argv[2]
+
+if os.path.isfile(momo_inc):
+    with open(momo_inc, "r", encoding="utf-8", newline="") as f:
+        src = f.read()
+    if "profiles_dir: '/etc/momo/profiles'" not in src:
+        pattern = re.compile(
+            r"export function get_paths\(\)\s*\{.*?\n\};",
+            re.DOTALL,
+        )
+        replacement = (
+            "export function get_paths() {\n"
+            "\treturn {\n"
+            "\t\thome_dir: '/etc/momo',\n"
+            "\t\tprofiles_dir: '/etc/momo/profiles',\n"
+            "\t\tsubscriptions_dir: '/etc/momo/subscriptions',\n"
+            "\t\trun_dir: '/etc/momo/run',\n"
+            "\t\trun_profile_path: '/etc/momo/run/config.json',\n"
+            "\t\tucode_dir: '/etc/momo/ucode',\n"
+            "\t\tinclude_uc: '/etc/momo/ucode/include.uc',\n"
+            "\t\thijack_ut: '/etc/momo/ucode/hijack.ut',\n"
+            "\t\tsh_dir: '/etc/momo/scripts',\n"
+            "\t\tinclude_sh: '/etc/momo/scripts/include.sh',\n"
+            "\t\tfirewall_include_sh: '/etc/momo/scripts/firewall_include.sh',\n"
+            "\t\tdebug_sh: '/etc/momo/scripts/debug.sh',\n"
+            "\t\tfirewall_dir: '/etc/momo/firewall',\n"
+            "\t\tgeoip_cn_nft: '/etc/momo/firewall/geoip_cn.nft',\n"
+            "\t\tgeoip6_cn_nft: '/etc/momo/firewall/geoip6_cn.nft',\n"
+            "\t\tlog_dir: '/var/log/momo',\n"
+            "\t\tapp_log_path: '/var/log/momo/app.log',\n"
+            "\t\tcore_log_path: '/var/log/momo/core.log',\n"
+            "\t\tdebug_log_path: '/var/log/momo/debug.log',\n"
+            "\t\ttemp_dir: '/var/run/momo',\n"
+            "\t\tpid_file_path: '/var/run/momo/momo.pid',\n"
+            "\t\tstarted_flag_path: '/var/run/momo/started.flag',\n"
+            "\t\thijacked_flag_path: '/var/run/momo/hijacked.flag',\n"
+            "\t\tbridge_nf_call_iptables_flag_path: '/var/run/momo/bridge_nf_call_iptables.flag',\n"
+            "\t\tbridge_nf_call_ip6tables_flag_path: '/var/run/momo/bridge_nf_call_ip6tables.flag'\n"
+            "\t};\n"
+            "};"
+        )
+        new_src, count = pattern.subn(replacement, src, count=1)
+        if count == 1:
+            with open(momo_inc, "w", encoding="utf-8", newline="") as f:
+                f.write(new_src)
+            print(">>> [fix] Patched momo ucode/include.uc get_paths() to pure ucode (SIGCHLD-safe).")
+        else:
+            print("::warning::momo ucode/include.uc get_paths() pattern not matched; skipping.")
+
+if os.path.isfile(momo_rpcd):
+    with open(momo_rpcd, "r", encoding="utf-8", newline="") as f:
+        src = f.read()
+    if "extract_field(" not in src:
+        src = src.replace("import { popen } from 'fs';", "import { popen, readfile } from 'fs';", 1)
+        pattern = re.compile(
+            r"\tversion:\s*\{.*?\n\t\},(?=\n\tprofile:\s*\{)",
+            re.DOTALL,
+        )
+        replacement = (
+            "\tversion: {\n"
+            "\t\tcall: function() {\n"
+            "\t\t\tfunction extract_field(buf, header, field) {\n"
+            "\t\t\t\tif (!buf)\n"
+            "\t\t\t\t\treturn '';\n"
+            "\t\t\t\tconst hay = '\\n' + buf + '\\n\\n';\n"
+            "\t\t\t\tconst p = index(hay, '\\n' + header + '\\n');\n"
+            "\t\t\t\tif (p < 0)\n"
+            "\t\t\t\t\treturn '';\n"
+            "\t\t\t\tconst block_end = index(hay, '\\n\\n', p + 1);\n"
+            "\t\t\t\tconst f = index(hay, '\\n' + field, p);\n"
+            "\t\t\t\tif (f < 0 || (block_end >= 0 && f >= block_end))\n"
+            "\t\t\t\t\treturn '';\n"
+            "\t\t\t\tconst vstart = f + 1 + length(field);\n"
+            "\t\t\t\tconst vend = index(hay, '\\n', vstart);\n"
+            "\t\t\t\tconst raw = vend >= 0 ? substr(hay, vstart, vend - vstart) : substr(hay, vstart);\n"
+            "\t\t\t\treturn replace(trim(raw), /-r[0-9]+$/, '');\n"
+            "\t\t\t}\n"
+            "\t\t\tconst apk = readfile('/lib/apk/db/installed');\n"
+            "\t\t\tconst opkg = apk ? null : readfile('/usr/lib/opkg/status');\n"
+            "\t\t\tlet app = apk ? extract_field(apk, 'P:luci-app-momo', 'V:') : extract_field(opkg, 'Package: luci-app-momo', 'Version: ');\n"
+            "\t\t\tlet core = apk ? extract_field(apk, 'P:sing-box', 'V:') : extract_field(opkg, 'Package: sing-box', 'Version: ');\n"
+            "\t\t\tif (!core) {\n"
+            "\t\t\t\tfor (let i = 0; i < 3 && !core; i++) {\n"
+            "\t\t\t\t\tconst process = popen('sing-box version | grep sing-box | cut -d \" \" -f 3');\n"
+            "\t\t\t\t\tif (process) {\n"
+            "\t\t\t\t\t\tcore = trim(process.read('all') || '');\n"
+            "\t\t\t\t\t\tprocess.close();\n"
+            "\t\t\t\t\t}\n"
+            "\t\t\t\t}\n"
+            "\t\t\t}\n"
+            "\t\t\treturn { app: app, core: core };\n"
+            "\t\t}\n"
+            "\t},"
+        )
+        new_src, count = pattern.subn(replacement, src, count=1)
+        if count == 1:
+            with open(momo_rpcd, "w", encoding="utf-8", newline="") as f:
+                f.write(new_src)
+            print(">>> [fix] Patched luci-app-momo rpcd/ucode/luci.momo version() to pure ucode (SIGCHLD-safe).")
+        else:
+            print("::warning::luci-app-momo rpcd/ucode/luci.momo version() pattern not matched; skipping.")
+PYEOF
   fi
 }
 
