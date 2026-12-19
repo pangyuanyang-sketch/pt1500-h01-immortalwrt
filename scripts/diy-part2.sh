@@ -357,6 +357,22 @@ if os.path.isfile(profile_js):
             print("::warning::luci-app-momo view/momo/profile.js root_directory pattern not matched; skipping.")
 PYEOF
   fi
+
+  # 8. 修复 Argon 3.2.x 左侧一级菜单悬停背景色过渡闪烁（移除 0.15s 延迟过渡，与右侧箭头即时同步）
+  local argon_admin_css="feeds/luci/themes/luci-theme-argon/htdocs/luci-static/argon/css/admin.css"
+  if [ -f "${argon_admin_css}" ] && ! grep -q 'pt1500-argon-sidebar-hover-fix' "${argon_admin_css}"; then
+    cat >> "${argon_admin_css}" << 'EOF'
+
+/* pt1500-argon-sidebar-hover-fix: disable sidebar top-level hover transition flicker */
+@media (hover: hover) {
+  .main-left .nav > li > :is(a, button):first-child,
+  .main-left .nav > li > :is(a, button):first-child .menu-icon {
+    transition: none !important;
+  }
+}
+EOF
+    echo ">>> [fix] Patched luci-theme-argon admin.css to disable sidebar hover transition flicker."
+  fi
 }
 
 sync_singbox_upstream
