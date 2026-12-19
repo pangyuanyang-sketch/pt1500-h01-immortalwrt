@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T18:03:24Z",
+  "updated_at": "2026-12-19T01:15:38Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
       "id": "1c2d2edb4a7def3a1f161c572daeab02048706ea",
@@ -56,27 +56,5 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-18T18:03:24Z",
-  "last_dispatched_workflows": [
-    "build-pt1570-h10.yml",
-    "build-pt1500-h01.yml"
-  ],
-  "last_changes": [
-    {
-      "key": "rtl9617c_immortalwrt",
-      "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "04c705ca",
-      "to": "1c2d2edb",
-      "timestamp": "2026-12-18T13:49:50Z",
-      "summary": "feeds: bump packages to a8bb6e7864de to disable dead Rust 1.96.1 ci-llvm download"
-    },
-    {
-      "key": "rtl9617c_packages",
-      "label": "crysister/rtl9617c-packages (main)",
-      "from": "0f223e09",
-      "to": "95d1d569",
-      "timestamp": "2026-12-18T13:47:48Z",
-      "summary": "chore(pon): bump rtl9617c-pon-control to r16 (fc9d502, conditional rust/host fallback)"
-    }
-  ]
+  "note": "auto-initialized baseline on first run"
 }
