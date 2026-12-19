@@ -45,6 +45,7 @@
   - `nikkinikki-org/OpenWrt-momo` (`main`)、`SagerNet/sing-box`（最新正式版）、`jerrykuku/luci-theme-argon`（最新正式版）
   - `linkease/nas-packages`（`unishare` / `webdav2` 路径）与 `linkease/nas-packages-luci`（`luci-app-unishare` 路径）
 - 任一上游更新后，若当前无编译任务在运行且距离最新提交已过 **10 分钟防抖静默期**（手动点击 `Run workflow` 时默认 0 分钟静默，有更新即刻开编），即自动同时发起 **PT1570-H10 CU** 与 **PT1500-H01** 编译（默认带 `enable_iptv=true`）。
+- 每次编译发布 GitHub Release 时，自动调用 `scripts/generate-release-notes.py` 对比上一版同机型 Release，在 Release 说明顶部输出 **升级建议、对本机型生效的更新收益分类、关键组件版本变化表** 及可折叠的上游提交明细。
 - 也可在本地随时演练检查：
   ```sh
   python3 scripts/watch-upstream.py --state-file /tmp/state.json --dry-run
@@ -90,5 +91,6 @@
 └── scripts/
     ├── diy-part1.sh                        # feeds update 前置脚本（注入 momo 源）
     ├── diy-part2.sh                        # feeds install 后置脚本（更新 rtl9617c 包、同步最新 sing-box/Argon/UniShare、上游补丁）
+    ├── generate-release-notes.py           # 自动对比上一版 Release 并生成中文更新收益、版本变更表与提交明细
     └── watch-upstream.py                   # 上游提交/发布检测、防抖与双机工作流触发脚本
 ```

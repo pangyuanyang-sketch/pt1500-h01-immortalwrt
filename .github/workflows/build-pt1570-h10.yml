@@ -327,55 +327,23 @@ jobs:
           path: release_assets/
           retention-days: 14
 
-      - name: Generate Release notes
+      - name: Generate Release notes (with update benefits & changelog)
         if: ${{ inputs.publish_release != false }}
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LAN_IP: ${{ inputs.lan_ip || '192.168.1.1' }}
           HOSTNAME: ${{ inputs.hostname || 'PT1570-H10' }}
           SINGBOX_WITH_NAIVE: ${{ inputs.singbox_with_naive || 'false' }}
           ENABLE_IPTV: ${{ inputs.enable_iptv || 'false' }}
         run: |
-          {
-            printf '## Youhua PT1570-H10-CU 2.5G (联通版 · Wi-Fi 6 + WFO) — ImmortalWrt (Linux 6.18)\n\n'
-            printf -- '- **构建时间**：`%s` (Asia/Shanghai)\n' "${BUILD_DATE}"
-            printf -- '- **目标机型**：友华 PT1570-H10-CU 2.5G（**仅联通版**，`youhua_pt1570_h10_cu_2p5g`）\n'
-            printf -- '- **上游源码**：[crysister/rtl9617c-immortalwrt](https://github.com/crysister/rtl9617c-immortalwrt) (`%s`)\n' "${UPSTREAM_SHA}"
-            printf -- '- **上游最新提交**：%s (`%s`)\n' "${UPSTREAM_COMMIT_MSG}" "${UPSTREAM_COMMIT_DATE}"
-            printf -- '- **默认管理地址**：`http://%s`（用户名 `root`，初始无密码，默认 Argon 中文主题）\n' "${LAN_IP}"
-            printf -- '- **默认主机名**：`%s`\n' "${HOSTNAME}"
-            printf -- '- **sing-box 版本**：`v%s` (`full`, NaiveProxy/libcronet=`%s`)\n' "${SINGBOX_RESOLVED_VERSION:-unknown}" "${SINGBOX_WITH_NAIVE}"
-            printf -- '- **Argon 主题版本**：`v%s` ([jerrykuku/luci-theme-argon](https://github.com/jerrykuku/luci-theme-argon))\n' "${ARGON_RESOLVED_VERSION:-unknown}"
-            printf -- '- **IPTV v2 套件**：`%s`\n\n' "${ENABLE_IPTV}"
-            cat << 'EOF'
-          ### 内置核心功能
-          - **双频 Wi-Fi 6 + 开源 WFO 硬件卸载**：`kmod-rtw89-8852ce`（5 GHz）+ `kmod-rtw89-8192xbe`（2.4 GHz）+ `wpad-mbedtls`（WPA2/WPA3）+ `kmod-rtl9617c-wfo` + 全源码构建 `pe-radio.bin`（PE0 上行 RX / PE1 下行 TX 双核无线硬件加速）
-          - **RTL9617C 光猫 & 语音口 & 硬件加速**：`rtl9617c-pon-control` + `luci-app-rtl9617c-pon`（10G-EPON / XG-PON、DDMI 光功率、CPU 调频）、`rtl9617c-pe-offload` + `luci-app-rtl9617c-pe`（PE/WFO 模式切换与监控看板）、`luci-app-rtl9617c-fxs`（原生 ARM64 电话口，零 PE 占用）、`luci-app-rtl9617c-qos-v2`（硬件流控 + 首包 DPI）、`luci-app-rtl9617c-multiwan`（多业务/桥接与拨号混合绑定）、首页温度与客户端硬件统计挂件
-          - **透明代理**：`momo` + `luci-app-momo` + `sing-box`（fw4 nftables TPROXY / TUN 全内核模块）
-          - **异地组网**：`zerotier` + `luci-app-zerotier`
-          - **拥塞控制**：`kmod-tcp-bbr`（开机自动启用 BBR）
-          - **USB 硬盘自动挂载与统一文件共享**：`automount` + `block-mount` + `ntfs3-mount`（NTFS3/exFAT/ext4/vfat + 中文编码）、`luci-app-unishare`（图形化用户管理 + Samba4 + WebDAV2）、`luci-app-hd-idle` 硬盘休眠
-          - **界面与工具**：`luci-theme-argon`（内置设置，默认关在线壁纸）、`default-settings-chn`、`luci-app-watchcat`、`luci-app-autoreboot`、`luci-app-ttyd`（含 1.7.7/lws 5.1 修复补丁）、`luci-app-upnp`、`ethtool-full`、`iperf3`、`openssh-sftp-server`
-
-          ### 产物文件说明（⚠️ 仅限联通版 CU！）
-          - `*-youhua_pt1570_h10_cu_2p5g-squashfs-sysupgrade.itb`：**联通版（CU）** 正式固件（**切勿刷入电信版 CT 硬件，否则会因空焊侧边按键 GPIO 低电平导致每次开机掉进 Failsafe 模式！**）
-          - `*-youhua_pt1570_h10_cu_2p5g-initramfs-recovery.itb`：联通版 RAM 启动救援镜像（U-Boot TFTP `bootm` 救砖用）
-          - `SHA256SUMS.txt` / `diffconfig.seed` / `config.buildinfo`：校验值与本次编译配置快照
-
-          ### 刷机与升级前校验提醒
-          1. 首次从原厂迁移务必用 `rtl9617c-migration-tools` 完整备份原厂分区并固化 `factory` 校准卷（包含 5G/2.4G Wi-Fi 射频校准数据 `wifi_cal_5g`/`wifi_cal_2g` 与 BOSA 光学校准，**丢失校准会导致无线信号严重异常！**）。
-          2. 进 U-Boot 恢复页时网线需插在 **普通千兆 LAN 口**。
-          3. 已刷入开源固件后在线升级，先核对当前板型应为 `youhua,pt1570-h10-cu-2p5g` 再做预检：
-             ```sh
-             cat /tmp/sysinfo/board_name
-             sysupgrade -T /tmp/*youhua_pt1570_h10_cu_2p5g*sysupgrade.itb
-             ```
-
-          ### SHA256 校验值
-          ```text
-          EOF
-            cat "${GITHUB_WORKSPACE}/release_assets/SHA256SUMS.txt"
-            printf '```\n'
-          } > "${GITHUB_WORKSPACE}/release_notes.md"
+          python3 "${GITHUB_WORKSPACE}/scripts/generate-release-notes.py" \
+            --board pt1570-h10-cu \
+            --repo "${GITHUB_REPOSITORY}" \
+            --immortalwrt-dir "${GITHUB_WORKSPACE}/immortalwrt" \
+            --assets-dir "${GITHUB_WORKSPACE}/release_assets" \
+            --current-tag "pt1570-h10-cu-${BUILD_DATE}-${UPSTREAM_SHA}" \
+            --output "${GITHUB_WORKSPACE}/release_notes.md"
+          cat "${GITHUB_WORKSPACE}/release_notes.md" >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Publish GitHub Release
         if: ${{ inputs.publish_release != false }}
