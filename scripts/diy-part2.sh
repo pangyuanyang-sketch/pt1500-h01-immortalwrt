@@ -286,6 +286,77 @@ EOF
     rm -rf tmp/.packageinfo tmp/.config-package.in tmp/info/.packageinfo-*rtl9617c-pon-control*
     echo ">>> [fix] Removed rust/host from rtl9617c-pon-control PKG_BUILD_DEPENDS (using preinstalled rustup)."
   fi
+
+  # 7. 修复 luci-app-momo「上传配置文件」按钮在 get_paths 返回空/异常时永久转圈的问题
+  #    tools/momo.js 的 callMomoGetPaths 带 expect:{'':{}}，当 RPC 短暂异常或升级后旧会话返回空对象时，
+  #    paths.profiles_dir 为 undefined，会覆盖 UIFileUpload 默认 root_directory 并在 handleFileBrowser 中
+  #    同步抛出 TypeError，导致按钮一直卡在 .spinning + disabled 状态。此处在 momo.js 与 profile.js 均补齐路径兜底。
+  local momo_js="feeds/momo/luci-app-momo/htdocs/luci-static/resources/tools/momo.js"
+  local momo_profile_js="feeds/momo/luci-app-momo/htdocs/luci-static/resources/view/momo/profile.js"
+  if [ -f "${momo_js}" ] || [ -f "${momo_profile_js}" ]; then
+    python3 - "${momo_js}" "${momo_profile_js}" << 'PYEOF'
+import os
+import re
+import sys
+
+momo_js, profile_js = sys.argv[1], sys.argv[2]
+
+if os.path.isfile(momo_js):
+    with open(momo_js, "r", encoding="utf-8", newline="") as f:
+        src = f.read()
+    if "const defaults = {" not in src:
+        pattern = re.compile(
+            r"getPaths\s*:\s*async\s+function\s*\(\s*\)\s*\{\s*return\s+callMomoGetPaths\(\s*\)\s*;\s*\}",
+            re.MULTILINE,
+        )
+        replacement = (
+            "getPaths: async function () {\n"
+            "        const defaults = {\n"
+            "            home_dir: '/etc/momo',\n"
+            "            profiles_dir: '/etc/momo/profiles',\n"
+            "            subscriptions_dir: '/etc/momo/subscriptions',\n"
+            "            run_dir: '/etc/momo/run',\n"
+            "            run_profile_path: '/etc/momo/run/config.json',\n"
+            "            log_dir: '/var/log/momo',\n"
+            "            app_log_path: '/var/log/momo/app.log',\n"
+            "            core_log_path: '/var/log/momo/core.log',\n"
+            "            debug_log_path: '/var/log/momo/debug.log'\n"
+            "        };\n"
+            "        const res = await L.resolveDefault(callMomoGetPaths(), {});\n"
+            "        if (res && typeof res === 'object') {\n"
+            "            for (const key of Object.keys(res)) {\n"
+            "                if (res[key]) defaults[key] = res[key];\n"
+            "            }\n"
+            "        }\n"
+            "        return defaults;\n"
+            "    }"
+        )
+        new_src, count = pattern.subn(replacement, src, count=1)
+        if count == 1:
+            with open(momo_js, "w", encoding="utf-8", newline="") as f:
+                f.write(new_src)
+            print(">>> [fix] Patched luci-app-momo tools/momo.js with getPaths() fallback defaults.")
+        else:
+            print("::warning::luci-app-momo tools/momo.js getPaths() pattern not matched; skipping.")
+
+if os.path.isfile(profile_js):
+    with open(profile_js, "r", encoding="utf-8", newline="") as f:
+        src = f.read()
+    if "'/etc/momo/profiles'" not in src:
+        pattern = re.compile(r"o\.root_directory\s*=\s*paths\.profiles_dir\s*;")
+        new_src, count = pattern.subn(
+            "o.root_directory = (paths && paths.profiles_dir) || '/etc/momo/profiles';",
+            src,
+            count=1,
+        )
+        if count == 1:
+            with open(profile_js, "w", encoding="utf-8", newline="") as f:
+                f.write(new_src)
+            print(">>> [fix] Patched luci-app-momo view/momo/profile.js with profiles_dir fallback.")
+        else:
+            print("::warning::luci-app-momo view/momo/profile.js root_directory pattern not matched; skipping.")
+PYEOF
+  fi
 }
 
 sync_singbox_upstream
