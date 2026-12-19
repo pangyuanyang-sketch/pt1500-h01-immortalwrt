@@ -350,7 +350,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: pt1570-h10-cu-${{ env.BUILD_DATE }}-${{ env.UPSTREAM_SHA }}
-          name: PT1570-H10-CU (Wi-Fi) ImmortalWrt (${{ env.BUILD_DATE }} / ${{ env.UPSTREAM_SHA }})
+          name: PT1570-H10-CU (Wi-Fi) ImmortalWrt Linux ${{ env.KERNEL_VERSION || '6.18' }} (${{ env.BUILD_DATE }} / ${{ env.UPSTREAM_SHA }})
           body_path: release_notes.md
           files: release_assets/*
           make_latest: false

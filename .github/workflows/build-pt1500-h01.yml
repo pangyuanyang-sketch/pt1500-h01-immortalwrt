@@ -327,7 +327,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: pt1500-h01-${{ env.BUILD_DATE }}-${{ env.UPSTREAM_SHA }}
-          name: PT1500-H01 ImmortalWrt (${{ env.BUILD_DATE }} / ${{ env.UPSTREAM_SHA }})
+          name: PT1500-H01 ImmortalWrt Linux ${{ env.KERNEL_VERSION || '6.18' }} (${{ env.BUILD_DATE }} / ${{ env.UPSTREAM_SHA }})
           body_path: release_notes.md
           files: release_assets/*
           make_latest: true

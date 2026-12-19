@@ -26,17 +26,16 @@ DEFAULT_REPO = "pangyuanyang-sketch/pt1500-h01-immortalwrt"
 
 BOARD_CONFIG = {
     "pt1570-h10-cu": {
-        "title": "Youhua PT1570-H10-CU 2.5G (联通版 · Wi-Fi 6 + WFO) — ImmortalWrt (Linux 6.18)",
+        "title_tpl": "Youhua PT1570-H10-CU 2.5G (联通版 · Wi-Fi 6 + WFO) — ImmortalWrt (Linux {kernel_ver})",
         "board_desc": "友华 PT1570-H10-CU 2.5G（**仅联通版**，`youhua_pt1570_h10_cu_2p5g`）",
         "tag_prefixes": ("pt1570-h10-cu-", "pt1570-h10-"),
         "has_wifi": True,
         "has_fxs": True,
         "has_storage": True,
         "key_packages": [
-            ("内核", "kmod-tcp-bbr"),
+            ("Linux 内核", "kernel"),
             ("sing-box", "sing-box"),
             ("Momo", "momo"),
-            ("Argon 主题", "luci-theme-argon"),
             ("rtw89 无线驱动", "kmod-rtw89"),
             ("WFO 硬件卸载", "rtl9617c-wfo-firmware"),
             ("PON 控制", "rtl9617c-pon-control"),
@@ -53,17 +52,16 @@ BOARD_CONFIG = {
         ],
     },
     "pt1500-h01": {
-        "title": "Youhua PT1500-H01 2.5G — ImmortalWrt (Linux 6.18)",
+        "title_tpl": "Youhua PT1500-H01 2.5G — ImmortalWrt (Linux {kernel_ver})",
         "board_desc": "友华 PT1500-H01 2.5G（纯有线，`youhua_pt1500_h01_2p5g`）",
         "tag_prefixes": ("pt1500-h01-",),
         "has_wifi": False,
         "has_fxs": False,
         "has_storage": False,
         "key_packages": [
-            ("内核", "kmod-tcp-bbr"),
+            ("Linux 内核", "kernel"),
             ("sing-box", "sing-box"),
             ("Momo", "momo"),
-            ("Argon 主题", "luci-theme-argon"),
             ("PON 控制", "rtl9617c-pon-control"),
             ("PON 界面", "luci-app-rtl9617c-pon"),
             ("Multi-WAN", "luci-app-rtl9617c-multiwan"),
@@ -147,9 +145,26 @@ def read_manifest_packages(assets_dir):
 def clean_kernel_version(ver):
     if not ver:
         return ""
-    # e.g. "6.18.64-r1" -> "6.18.64"
+    # e.g. "6.18.64~411727...-r1" or "6.18.64-r1" -> "6.18.64"
     m = re.match(r"^([0-9]+\.[0-9]+\.[0-9]+)", ver)
     return m.group(1) if m else ver
+
+
+def detect_kernel_info(immortalwrt_dir, manifest_pkgs):
+    """Return (detailed_kernel_ver, full_kernel_pkg_ver), e.g. ('6.18.64', '6.18.64~hash-r1')."""
+    kernel_pkg = manifest_pkgs.get("kernel", "")
+    kernel_ver = clean_kernel_version(kernel_pkg) or clean_kernel_version(
+        manifest_pkgs.get("kmod-tcp-bbr", "")
+    )
+    if not kernel_ver and immortalwrt_dir and os.path.isdir(immortalwrt_dir):
+        generic_dir = pathlib.Path(immortalwrt_dir) / "target/linux/generic"
+        for kfile in sorted(generic_dir.glob("kernel-*"), reverse=True):
+            txt = kfile.read_text(encoding="utf-8", errors="replace")
+            m = re.search(r"^LINUX_VERSION-([0-9]+\.[0-9]+)\s*=\s*(\.[0-9]+)", txt, re.M)
+            if m:
+                kernel_ver = f"{m.group(1)}{m.group(2)}"
+                break
+    return kernel_ver, kernel_pkg
 
 
 def extract_build_meta(body):
@@ -181,9 +196,9 @@ def parse_legacy_release(rel):
     if m_sb:
         meta["versions"]["sing_box"] = m_sb.group(1)
 
-    m_ar = re.search(r"Argon 主题版本\*\*：`v?([^`\s]+)`", body)
-    if m_ar:
-        meta["versions"]["argon"] = m_ar.group(1)
+    m_kv = re.search(r"Linux 内核(?:版本)?\*\*：`([0-9]+\.[0-9]+\.[0-9]+)`", body)
+    if m_kv:
+        meta["versions"]["kernel"] = m_kv.group(1)
 
     # Approximate build start timestamp from tag YYYYMMDD-HHMM (Asia/Shanghai -> UTC)
     m_ts = re.search(r"-(\d{8}-\d{4})-", tag)
@@ -376,7 +391,7 @@ def format_version_changes(prev_pkgs, curr_pkgs, board_cfg):
     for label, pkg_name in board_cfg["key_packages"]:
         curr_v = curr_pkgs.get(pkg_name)
         prev_v = prev_pkgs.get(pkg_name)
-        if pkg_name == "kmod-tcp-bbr":
+        if pkg_name in ("kernel", "kmod-tcp-bbr"):
             curr_v = clean_kernel_version(curr_v)
             prev_v = clean_kernel_version(prev_v)
         if not curr_v:
@@ -464,7 +479,25 @@ def generate_changelog_section(
                     }
                 )
 
-    # Check sing-box / Argon version bumps
+    # Check Linux kernel / sing-box version bumps
+    curr_kv = curr_meta["versions"].get("kernel", "")
+    prev_kv = prev_vers.get("kernel", "")
+    if curr_kv and prev_kv and curr_kv != prev_kv:
+        classified_items.append(
+            {
+                "repo_key": "kernel",
+                "repo_name": "Linux 内核",
+                "repo_slug": "crysister/rtl9617c-immortalwrt",
+                "sha": f"v{curr_kv}",
+                "url": f"https://github.com/crysister/rtl9617c-immortalwrt/commit/{curr_meta['repos'].get('rtl9617c_immortalwrt', '')[:8]}",
+                "subject": f"Linux 内核升级：`{prev_kv}` → `{curr_kv}`",
+                "category": "network_perf",
+                "affects": True,
+                "hint": "同步上游最新稳定版 Linux 内核安全修复与驱动改进",
+                "highlights": [],
+            }
+        )
+
     curr_sb = curr_meta["versions"].get("sing_box", "")
     prev_sb = prev_vers.get("sing_box", "")
     if curr_sb and prev_sb and curr_sb != prev_sb:
@@ -479,24 +512,6 @@ def generate_changelog_section(
                 "category": "proxy",
                 "affects": True,
                 "hint": "透明代理核心升级至原作者最新正式版（完整 full 协议支持）",
-                "highlights": [],
-            }
-        )
-
-    curr_ar = curr_meta["versions"].get("argon", "")
-    prev_ar = prev_vers.get("argon", "")
-    if curr_ar and prev_ar and curr_ar != prev_ar:
-        classified_items.append(
-            {
-                "repo_key": "argon",
-                "repo_name": "jerrykuku/luci-theme-argon",
-                "repo_slug": "jerrykuku/luci-theme-argon",
-                "sha": f"v{curr_ar}",
-                "url": f"https://github.com/jerrykuku/luci-theme-argon/releases/tag/v{curr_ar}",
-                "subject": f"Argon 主题升级：`v{prev_ar}` → `v{curr_ar}`",
-                "category": "theme_ui",
-                "affects": True,
-                "hint": "LuCI 界面主题同步至原作者最新正式版",
                 "highlights": [],
             }
         )
@@ -675,11 +690,13 @@ def main():
         manifest_pkgs.get("sing-box", "").split("-", 1)[0] or "unknown"
     )
     singbox_naive = os.environ.get("SINGBOX_WITH_NAIVE", "false")
-    argon_ver = os.environ.get("ARGON_RESOLVED_VERSION") or (
-        manifest_pkgs.get("luci-theme-argon", "").split("-", 1)[0] or "unknown"
-    )
     enable_iptv = os.environ.get("ENABLE_IPTV", "false")
-    kernel_ver = clean_kernel_version(manifest_pkgs.get("kmod-tcp-bbr", ""))
+    kernel_ver, kernel_pkg = detect_kernel_info(args.immortalwrt_dir, manifest_pkgs)
+    kernel_display = kernel_ver or "6.18"
+
+    if kernel_ver and os.environ.get("GITHUB_ENV"):
+        with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as fh:
+            fh.write(f"KERNEL_VERSION={kernel_ver}\n")
 
     curr_meta = {
         "board": args.board,
@@ -693,8 +710,8 @@ def main():
         },
         "versions": {
             "kernel": kernel_ver,
+            "kernel_pkg": kernel_pkg,
             "sing_box": singbox_ver,
-            "argon": argon_ver,
         },
         "packages": tracked_pkgs,
     }
@@ -717,18 +734,22 @@ def main():
         else "(SHA256SUMS.txt unavailable)"
     )
 
-    kernel_line = f"- **Linux 内核**：`{kernel_ver}`\n" if kernel_ver else ""
+    if kernel_pkg:
+        kernel_line = f"- **Linux 内核版本**：`{kernel_display}`（`kernel {kernel_pkg}`）\n"
+    else:
+        kernel_line = f"- **Linux 内核版本**：`{kernel_display}`\n"
+
+    title_line = board_cfg["title_tpl"].format(kernel_ver=kernel_display)
     header = (
-        f"## {board_cfg['title']}\n\n"
+        f"## {title_line}\n\n"
         f"- **构建时间**：`{build_date}` (Asia/Shanghai)\n"
         f"- **目标机型**：{board_cfg['board_desc']}\n"
         f"{kernel_line}"
         f"- **上游源码**：[crysister/rtl9617c-immortalwrt](https://github.com/crysister/rtl9617c-immortalwrt) (`{upstream_short}`)\n"
         f"- **上游最新提交**：{upstream_msg} (`{upstream_date}`)\n"
-        f"- **默认管理地址**：`http://{lan_ip}`（用户名 `root`，初始无密码，默认 Argon 中文主题）\n"
+        f"- **默认管理地址**：`http://{lan_ip}`（用户名 `root`，初始无密码，默认中文界面）\n"
         f"- **默认主机名**：`{hostname}`\n"
         f"- **sing-box 版本**：`v{singbox_ver}` (`full`, NaiveProxy/libcronet=`{singbox_naive}`)\n"
-        f"- **Argon 主题版本**：`v{argon_ver}` ([jerrykuku/luci-theme-argon](https://github.com/jerrykuku/luci-theme-argon))\n"
         f"- **IPTV v2 套件**：`{enable_iptv}`\n\n"
     )
 
