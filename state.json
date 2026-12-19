@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-19T01:15:38Z",
+  "updated_at": "2026-12-19T13:05:32Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "1c2d2edb4a7def3a1f161c572daeab02048706ea",
-      "short": "1c2d2edb",
-      "timestamp": "2026-12-18T13:49:50Z",
-      "summary": "feeds: bump packages to a8bb6e7864de to disable dead Rust 1.96.1 ci-llvm download"
+      "id": "83001fb01da2de1172306b55aa42953a5bf532c1",
+      "short": "83001fb0",
+      "timestamp": "2026-12-19T07:59:18Z",
+      "summary": "rtl9617c: otp/gphy: tolerate legacy BL31 SMC_RET0 and avoid permanent defer deadlock"
     },
     "rtl9617c_packages": {
       "id": "95d1d56970425b2c183fac651ab393f460aa85df",
@@ -56,5 +56,19 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "note": "auto-initialized baseline on first run"
+  "last_dispatched_at": "2026-12-19T13:05:32Z",
+  "last_dispatched_workflows": [
+    "build-pt1570-h10.yml",
+    "build-pt1500-h01.yml"
+  ],
+  "last_changes": [
+    {
+      "key": "rtl9617c_immortalwrt",
+      "label": "crysister/rtl9617c-immortalwrt (master)",
+      "from": "1c2d2edb",
+      "to": "83001fb0",
+      "timestamp": "2026-12-19T07:59:18Z",
+      "summary": "rtl9617c: otp/gphy: tolerate legacy BL31 SMC_RET0 and avoid permanent defer deadlock"
+    }
+  ]
 }
