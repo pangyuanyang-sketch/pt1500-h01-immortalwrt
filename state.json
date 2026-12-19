@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T13:05:32Z",
+  "updated_at": "2026-12-19T16:41:04Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
       "id": "83001fb01da2de1172306b55aa42953a5bf532c1",
@@ -56,19 +56,10 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-19T13:05:32Z",
+  "last_dispatched_at": "2026-12-19T16:41:04Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
   ],
-  "last_changes": [
-    {
-      "key": "rtl9617c_immortalwrt",
-      "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "1c2d2edb",
-      "to": "83001fb0",
-      "timestamp": "2026-12-19T07:59:18Z",
-      "summary": "rtl9617c: otp/gphy: tolerate legacy BL31 SMC_RET0 and avoid permanent defer deadlock"
-    }
-  ]
+  "last_changes": []
 }
