@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-19T16:41:04Z",
+  "updated_at": "2026-12-20T08:41:54Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "83001fb01da2de1172306b55aa42953a5bf532c1",
-      "short": "83001fb0",
-      "timestamp": "2026-12-19T07:59:18Z",
-      "summary": "rtl9617c: otp/gphy: tolerate legacy BL31 SMC_RET0 and avoid permanent defer deadlock"
+      "id": "f74818cf058c734e16863ff4024e94664c271cf1",
+      "short": "f74818cf",
+      "timestamp": "2026-12-20T05:33:02Z",
+      "summary": "Fix source symlink for in-repo build pipeline"
     },
     "rtl9617c_packages": {
-      "id": "95d1d56970425b2c183fac651ab393f460aa85df",
-      "short": "95d1d569",
-      "timestamp": "2026-12-18T13:47:48Z",
-      "summary": "chore(pon): bump rtl9617c-pon-control to r16 (fc9d502, conditional rust/host fallback)"
+      "id": "955bb9637cbce80103b1efe56ce9c6f26509411f",
+      "short": "955bb963",
+      "timestamp": "2026-12-20T03:04:26Z",
+      "summary": "chore(fxs): sync rtl9617c-fxs submodule (Si32192, SIP, CID) and add SIP CI gate"
     },
     "rtl9617c_toys": {
       "id": "d51f68d5aafefee24d63b0075a71a3d092abe592",
@@ -56,10 +56,27 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-19T16:41:04Z",
+  "last_dispatched_at": "2026-12-20T08:41:54Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
   ],
-  "last_changes": []
+  "last_changes": [
+    {
+      "key": "rtl9617c_immortalwrt",
+      "label": "crysister/rtl9617c-immortalwrt (master)",
+      "from": "83001fb0",
+      "to": "f74818cf",
+      "timestamp": "2026-12-20T05:33:02Z",
+      "summary": "Fix source symlink for in-repo build pipeline"
+    },
+    {
+      "key": "rtl9617c_packages",
+      "label": "crysister/rtl9617c-packages (main)",
+      "from": "95d1d569",
+      "to": "955bb963",
+      "timestamp": "2026-12-20T03:04:26Z",
+      "summary": "chore(fxs): sync rtl9617c-fxs submodule (Si32192, SIP, CID) and add SIP CI gate"
+    }
+  ]
 }
