@@ -29,9 +29,9 @@ on:
         default: false
         type: boolean
       enable_ccache:
-        description: '是否启用 ccache（建议单次构建关闭以省磁盘空间）'
+        description: '是否启用 ccache 并持久化 tools/toolchain/ccache 编译缓存（默认开启，显著加速后续构建）'
         required: false
-        default: false
+        default: true
         type: boolean
       ssh_debug:
         description: '启用 tmate SSH 在线连接（用于在编译前手动执行 make menuconfig 调包）'
@@ -50,6 +50,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -62,11 +63,33 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 330
+    outputs:
+      os_id: ${{ steps.cache-keys.outputs.os_id }}
+      tc_cache_prefix: ${{ steps.cache-keys.outputs.tc_cache_prefix }}
+      tc_cache_key: ${{ steps.cache-keys.outputs.tc_cache_key }}
+      ccache_prefix: ${{ steps.cache-keys.outputs.ccache_prefix }}
+      ccache_key: ${{ steps.cache-keys.outputs.ccache_key }}
+      dl_rollover_prefix: ${{ steps.cache-keys.outputs.dl_rollover_prefix }}
+      dl_cache_key: ${{ steps.cache-keys.outputs.dl_cache_key }}
+      dl_saved: ${{ steps.dl-save.outcome == 'success' && 'true' || 'false' }}
 
     steps:
-      - name: Maximize runner disk space
+      - name: Check available disk space
+        id: disk-check
+        run: |
+          AVAIL_MB="$(df -BM --output=avail "$GITHUB_WORKSPACE" | tail -n1 | tr -dc '0-9')"
+          ROOT_MB="$(df -BM --output=avail / | tail -n1 | tr -dc '0-9')"
+          echo ">>> Workspace available space: ${AVAIL_MB} MiB, root available space: ${ROOT_MB} MiB"
+          if [ "${{ inputs.singbox_with_naive == true && 'true' || 'false' }}" = "true" ] || [ "${AVAIL_MB}" -lt 35840 ]; then
+            echo "need_expand=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "need_expand=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Maximize runner disk space (only when needed)
+        if: steps.disk-check.outputs.need_expand == 'true'
         uses: easimon/maximize-build-space@master
         with:
           root-reserve-mb: 6144
@@ -168,7 +191,7 @@ jobs:
         working-directory: immortalwrt
         env:
           ENABLE_IPTV: ${{ inputs.enable_iptv || 'false' }}
-          ENABLE_CCACHE: ${{ inputs.enable_ccache || 'false' }}
+          ENABLE_CCACHE: ${{ inputs.enable_ccache != false && 'true' || 'false' }}
         run: |
           cp "${GITHUB_WORKSPACE}/configs/pt1500-h01.config" .config
 
@@ -250,15 +273,99 @@ jobs:
           echo ">>> Resolved key package selections:"
           grep -E '^CONFIG_(TARGET_rtl9617c_generic_DEVICE_|PACKAGE_luci-app-|PACKAGE_luci-theme-|PACKAGE_sing-box=|PACKAGE_libcronet=|PACKAGE_momo=|PACKAGE_zerotier=|PACKAGE_kmod-tcp-bbr=)' .config || true
 
-      - name: Cache dl directory
-        uses: actions/cache@v4
+      - name: Compute shared cache keys
+        id: cache-keys
+        working-directory: immortalwrt
+        env:
+          ENABLE_CCACHE: ${{ inputs.enable_ccache != false && 'true' || 'false' }}
+          SINGBOX_WITH_NAIVE: ${{ inputs.singbox_with_naive || 'false' }}
+          SINGBOX_RESOLVED_VERSION: ${{ env.SINGBOX_RESOLVED_VERSION || 'unknown' }}
+        run: |
+          OS_ID="$(. /etc/os-release && echo "${ID}-${VERSION_ID}")"
+          TC_HASH="$({
+            echo "os=${OS_ID}"
+            echo "arch=$(uname -m)"
+            echo "ccache=${ENABLE_CCACHE}"
+            git ls-tree HEAD tools toolchain rules.mk include/toolchain-build.mk include/target.mk include/host-build.mk
+            grep -E '^(CONFIG_TARGET_rtl9617c|CONFIG_TARGET_OPTIMIZATION|CONFIG_GCC_VERSION|CONFIG_BINUTILS_VERSION|CONFIG_LIBC|CONFIG_MUSL|CONFIG_CCACHE|CONFIG_USE_RUST|CONFIG_USE_LLVM|CONFIG_BPF_TOOLCHAIN)=' .config | sort || true
+          } | sha256sum | cut -c1-16)"
+          CFG_HASH="$(sha256sum .config | cut -c1-12)"
+          DL_CFG_HASH="$(cat "${GITHUB_WORKSPACE}/configs/pt1570-h10.config" "${GITHUB_WORKSPACE}/configs/pt1500-h01.config" feeds.conf.default | sha256sum | cut -c1-12)"
+
+          TC_CACHE_PREFIX="tc-v1-${OS_ID}-rtl9617c-generic"
+          TC_CACHE_KEY="${TC_CACHE_PREFIX}-${TC_HASH}"
+          CCACHE_PREFIX="ccache-v1-${OS_ID}-pt1500-h01"
+          CCACHE_KEY="${CCACHE_PREFIX}-${UPSTREAM_SHA}-${CFG_HASH}"
+          DL_PREFIX="dl-v3-rtl9617c-naive${SINGBOX_WITH_NAIVE}"
+          DL_SB_PREFIX="${DL_PREFIX}-sb${SINGBOX_RESOLVED_VERSION}"
+          DL_CACHE_KEY="${DL_SB_PREFIX}-pt1500-${DL_CFG_HASH}"
+
+          {
+            echo "os_id=${OS_ID}"
+            echo "tc_cache_prefix=${TC_CACHE_PREFIX}"
+            echo "tc_cache_key=${TC_CACHE_KEY}"
+            echo "ccache_prefix=${CCACHE_PREFIX}"
+            echo "ccache_key=${CCACHE_KEY}"
+            echo "dl_prefix=${DL_PREFIX}"
+            echo "dl_sb_prefix=${DL_SB_PREFIX}"
+            echo "dl_rollover_prefix=${DL_PREFIX}-"
+            echo "dl_cache_key=${DL_CACHE_KEY}"
+          } >> "$GITHUB_OUTPUT"
+          echo ">>> OS_ID=${OS_ID}"
+          echo ">>> TC_CACHE_KEY=${TC_CACHE_KEY}"
+          echo ">>> CCACHE_KEY=${CCACHE_KEY}"
+          echo ">>> DL_CACHE_KEY=${DL_CACHE_KEY}"
+
+      - name: Restore shared tools/toolchain cache
+        id: tc-restore
+        if: ${{ inputs.enable_ccache != false }}
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            immortalwrt/staging_dir/host
+            immortalwrt/staging_dir/toolchain-*
+          key: ${{ steps.cache-keys.outputs.tc_cache_key }}
+
+      - name: Prepare restored tools/toolchain cache
+        id: tc-prepare
+        if: ${{ inputs.enable_ccache != false && steps.tc-restore.outputs.cache-hit == 'true' }}
+        working-directory: immortalwrt
+        run: |
+          if [ -x staging_dir/host/bin/ccache ] && compgen -G "staging_dir/toolchain-*/info.mk" > /dev/null; then
+            mkdir -p tmp
+            echo "1" > tmp/.build
+            find staging_dir/host staging_dir/toolchain-* -type d -name stamp 2>/dev/null | while read -r DIR; do
+              find "$DIR" -type f -exec touch {} +
+            done
+            echo "valid=true" >> "$GITHUB_OUTPUT"
+            echo ">>> Restored and refreshed tools/toolchain stamps: ${{ steps.cache-keys.outputs.tc_cache_key }}"
+          else
+            echo "::warning::Restored tools/toolchain cache is incomplete; rebuilding cleanly."
+            rm -rf staging_dir/host staging_dir/toolchain-*
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Restore PT1500-H01 ccache
+        id: ccache-restore
+        if: ${{ inputs.enable_ccache != false }}
+        uses: actions/cache/restore@v4
+        with:
+          path: immortalwrt/.ccache
+          key: ${{ steps.cache-keys.outputs.ccache_key }}
+          restore-keys: |
+            ${{ steps.cache-keys.outputs.ccache_prefix }}-
+
+      - name: Restore shared dl directory
+        id: dl-restore
+        uses: actions/cache/restore@v4
         with:
           path: immortalwrt/dl
-          key: dl-v2-rtl9617c-full-${{ inputs.singbox_with_naive || 'false' }}-${{ env.SINGBOX_RESOLVED_VERSION }}-${{ hashFiles('configs/pt1500-h01.config', 'immortalwrt/feeds.conf.default') }}
+          key: ${{ steps.cache-keys.outputs.dl_cache_key }}
           restore-keys: |
-            dl-v2-rtl9617c-full-${{ env.SINGBOX_RESOLVED_VERSION }}-
+            ${{ steps.cache-keys.outputs.dl_sb_prefix }}-pt1570-
+            ${{ steps.cache-keys.outputs.dl_sb_prefix }}-pt1500-
+            ${{ steps.cache-keys.outputs.dl_prefix }}-
             dl-v2-rtl9617c-full-
-            dl-v2-rtl9617c-
 
       - name: Download package sources
         working-directory: immortalwrt
@@ -269,12 +376,64 @@ jobs:
           find dl -maxdepth 1 -type f -size -1024c -exec rm -f {} \;
           make download -j1 V=s
 
-      - name: Compile ImmortalWrt firmware
+      - name: Save shared dl directory (skip if PT1570 superset already matched)
+        id: dl-save
+        if: >-
+          steps.dl-restore.outputs.cache-hit != 'true' &&
+          !startsWith(steps.dl-restore.outputs.cache-matched-key, format('{0}-pt1570-', steps.cache-keys.outputs.dl_sb_prefix))
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: immortalwrt/dl
+          key: ${{ steps.cache-keys.outputs.dl_cache_key }}
+
+      - name: Prebuild tools and toolchain (on cache miss)
+        if: ${{ inputs.enable_ccache != false && steps.tc-prepare.outputs.valid != 'true' }}
         working-directory: immortalwrt
         run: |
+          mkdir -p .ccache
+          printf 'max_size = 2.5G\n' > .ccache/ccache.conf
+          echo ">>> Building tools and toolchain with $(nproc) threads..."
+          make -j"$(nproc)" tools/compile || make -j1 V=s tools/compile
+          make -j"$(nproc)" toolchain/compile || make -j1 V=s toolchain/compile
+
+      - name: Save shared tools/toolchain cache
+        if: ${{ inputs.enable_ccache != false && steps.tc-prepare.outputs.valid != 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            immortalwrt/staging_dir/host
+            immortalwrt/staging_dir/toolchain-*
+          key: ${{ steps.cache-keys.outputs.tc_cache_key }}
+
+      - name: Compile ImmortalWrt firmware
+        working-directory: immortalwrt
+        env:
+          ENABLE_CCACHE: ${{ inputs.enable_ccache != false && 'true' || 'false' }}
+        run: |
+          if [ "${ENABLE_CCACHE}" = "true" ]; then
+            mkdir -p .ccache
+            printf 'max_size = 2.5G\n' > .ccache/ccache.conf
+            if [ -x ./staging_dir/host/bin/ccache ]; then
+              ./staging_dir/host/bin/ccache -z || true
+            fi
+          fi
           echo ">>> Compiling with $(nproc) threads..."
           make -j"$(nproc)" || make -j1 V=s
+          if [ "${ENABLE_CCACHE}" = "true" ] && [ -x ./staging_dir/host/bin/ccache ]; then
+            echo ">>> ccache statistics:"
+            ./staging_dir/host/bin/ccache -s || true
+          fi
           df -hT
+
+      - name: Save PT1500-H01 ccache
+        if: ${{ inputs.enable_ccache != false && steps.ccache-restore.outputs.cache-hit != 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: immortalwrt/.ccache
+          key: ${{ steps.cache-keys.outputs.ccache_key }}
 
       - name: Collect build outputs
         working-directory: immortalwrt
@@ -331,3 +490,55 @@ jobs:
           body_path: release_notes.md
           files: release_assets/*
           make_latest: true
+
+  cache-rollover:
+    name: Roll superseded build caches
+    needs: build
+    if: ${{ inputs.enable_ccache != false && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cache-rollover-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TC_PREFIX: ${{ needs.build.outputs.tc_cache_prefix }}
+      TC_KEY: ${{ needs.build.outputs.tc_cache_key }}
+      CCACHE_PREFIX: ${{ needs.build.outputs.ccache_prefix }}
+      CCACHE_KEY: ${{ needs.build.outputs.ccache_key }}
+      DL_PREFIX: ${{ needs.build.outputs.dl_rollover_prefix }}
+      DL_KEY: ${{ needs.build.outputs.dl_cache_key }}
+      DL_SAVED: ${{ needs.build.outputs.dl_saved }}
+    steps:
+      - name: Delete superseded caches
+        run: |
+          set -euo pipefail
+
+          prune_prefix() {
+            local prefix="$1"
+            local keep_key="$2"
+            local only_match="${3:-}"
+            [ -n "$prefix" ] && [ -n "$keep_key" ] || return 0
+
+            if ! gh cache list --repo "$GH_REPO" --key "$keep_key" --ref "$GITHUB_REF" --limit 50 --json key --jq '.[].key' | grep -Fxq "$keep_key"; then
+              echo "skip pruning ${prefix}: keep key ${keep_key} not found yet"
+              return 0
+            fi
+
+            gh cache list --repo "$GH_REPO" --key "$prefix" --ref "$GITHUB_REF" --limit 100 --json id,key --jq '.[] | [.id, .key] | @tsv' |
+              while IFS=$'\t' read -r cache_id cache_key; do
+                [ -n "$cache_id" ] || continue
+                [ "$cache_key" = "$keep_key" ] && continue
+                if [ -n "$only_match" ] && [[ "$cache_key" != *"$only_match"* ]]; then
+                  continue
+                fi
+                echo "deleting superseded cache ${cache_id}: ${cache_key}"
+                gh cache delete "$cache_id" --repo "$GH_REPO" || echo "warning: failed to delete ${cache_id}"
+              done
+          }
+
+          prune_prefix "${TC_PREFIX}-" "${TC_KEY}"
+          prune_prefix "${CCACHE_PREFIX}-" "${CCACHE_KEY}"
+          if [ "${DL_SAVED}" = "true" ]; then
+            prune_prefix "${DL_PREFIX}" "${DL_KEY}" "-pt1500-"
+          fi
