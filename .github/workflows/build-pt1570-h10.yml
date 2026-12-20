@@ -116,7 +116,7 @@ jobs:
             gperf help2man intltool jq lib32gcc-s1 libc6-dev-i386 libdw-dev libelf-dev \
             libglib2.0-dev libgmp3-dev libgnutls28-dev libltdl-dev libmpc-dev \
             libmpfr-dev libncurses-dev libpython3-dev libreadline-dev libssl-dev \
-            libtool libyaml-dev lld llvm lrzsz nano ninja-build p7zip-full patch \
+            libtool libyaml-dev clang clang-18 lld-18 llvm-18 lld llvm lrzsz nano ninja-build p7zip-full patch \
             pkgconf python3 python3-pip python3-cryptography python3-docutils \
             python3-ply python3-pyelftools python3-requests qemu-utils quilt re2c \
             rsync scons sharutils squashfs-tools subversion swig texinfo unzip vim \
@@ -133,12 +133,12 @@ jobs:
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
           rustup target add aarch64-unknown-linux-musl
 
-          # 校验关键异构工具链（含 PE / WFO MIPS 裸机固件构建所需 LLVM）
+          # 校验关键异构工具链（含 PE / WFO MIPS 裸机固件构建所需 LLVM 18，满足 32KiB IMEM 限制）
           echo ">>> Verifying host toolchains:"
-          clang --version | head -n 1
-          ld.lld --version | head -n 1
-          llvm-objcopy --version | head -n 1
-          llvm-objdump --version | head -n 1
+          clang-18 --version | head -n 1
+          ld.lld-18 --version | head -n 1
+          llvm-objcopy-18 --version | head -n 1
+          llvm-objdump-18 --version | head -n 1
           rustc --version
           cargo --version
           rustup target list --installed | grep -q 'aarch64-unknown-linux-musl'
@@ -355,12 +355,22 @@ jobs:
         if: ${{ inputs.enable_ccache != false && steps.tc-restore.outputs.cache-hit == 'true' }}
         working-directory: immortalwrt
         run: |
-          if [ -x staging_dir/host/bin/ccache ] && compgen -G "staging_dir/toolchain-*/info.mk" > /dev/null; then
+          if [ -x staging_dir/host/bin/ccache ] && \
+             compgen -G "staging_dir/toolchain-*/info.mk" > /dev/null && \
+             compgen -G "staging_dir/toolchain-*/stamp/.gcc_final_installed" > /dev/null; then
             mkdir -p tmp
             echo "1" > tmp/.build
+            touch staging_dir/toolchain-*/info.mk
             find staging_dir/host staging_dir/toolchain-* -type d -name stamp 2>/dev/null | while read -r DIR; do
-              find "$DIR" -type f -exec touch {} +
+              find "$DIR" -type f ! -name '.tools_compile_*' ! -name '.toolchain_compile' -exec touch {} +
             done
+            # Ensure top-level stamp files are strictly newer than info.mk, tmp/.build, and .gcc_final_installed
+            sleep 1
+            find staging_dir/host/stamp -type f -name '.tools_compile_*' -exec touch {} + 2>/dev/null || true
+            for stdir in staging_dir/toolchain-*/stamp; do
+              [ -d "$stdir" ] && [ -f "$stdir/.gcc_final_installed" ] && touch "$stdir/.toolchain_compile"
+            done
+            ls -la --full-time staging_dir/host/stamp/.tools_compile_* staging_dir/toolchain-*/stamp/.gcc_final_installed staging_dir/toolchain-*/stamp/.toolchain_compile 2>/dev/null || true
             echo "valid=true" >> "$GITHUB_OUTPUT"
             echo ">>> Restored and refreshed tools/toolchain stamps: ${{ steps.cache-keys.outputs.tc_cache_key }}"
           else
@@ -418,6 +428,10 @@ jobs:
           echo ">>> Building tools and toolchain with $(nproc) threads..."
           make -j"$(nproc)" tools/compile || make -j1 V=s tools/compile
           make -j"$(nproc)" toolchain/compile || make -j1 V=s toolchain/compile
+          sleep 1
+          for stdir in staging_dir/toolchain-*/stamp; do
+            [ -d "$stdir" ] && [ -f "$stdir/.gcc_final_installed" ] && touch "$stdir/.toolchain_compile"
+          done
 
       - name: Save shared tools/toolchain cache
         if: ${{ inputs.enable_ccache != false && steps.tc-prepare.outputs.valid != 'true' }}
@@ -438,14 +452,14 @@ jobs:
             mkdir -p .ccache
             printf 'max_size = 2.5G\n' > .ccache/ccache.conf
             if [ -x ./staging_dir/host/bin/ccache ]; then
-              ./staging_dir/host/bin/ccache -z || true
+              CCACHE_DIR="$PWD/.ccache" ./staging_dir/host/bin/ccache -z || true
             fi
           fi
           echo ">>> Compiling with $(nproc) threads..."
           make -j"$(nproc)" || make -j1 V=s
           if [ "${ENABLE_CCACHE}" = "true" ] && [ -x ./staging_dir/host/bin/ccache ]; then
             echo ">>> ccache statistics:"
-            ./staging_dir/host/bin/ccache -s || true
+            CCACHE_DIR="$PWD/.ccache" ./staging_dir/host/bin/ccache -s || true
           fi
           df -hT
 
