@@ -148,12 +148,14 @@ jobs:
         run: |
           git clone --depth=1 -b "${UPSTREAM_BRANCH}" "${UPSTREAM_REPO}" immortalwrt
           cd immortalwrt
+          BUILD_TARGET="$(bash "${GITHUB_WORKSPACE}/scripts/prepare-target-config.sh" detect)"
           UPSTREAM_SHA="$(git rev-parse --short=8 HEAD)"
           UPSTREAM_FULL_SHA="$(git rev-parse HEAD)"
           UPSTREAM_COMMIT_DATE="$(git show -s --format=%ci HEAD)"
           UPSTREAM_COMMIT_MSG="$(git show -s --format=%s HEAD)"
           BUILD_DATE="$(date +%Y%m%d-%H%M)"
           {
+            echo "BUILD_TARGET=${BUILD_TARGET}"
             echo "UPSTREAM_SHA=${UPSTREAM_SHA}"
             echo "UPSTREAM_FULL_SHA=${UPSTREAM_FULL_SHA}"
             echo "UPSTREAM_COMMIT_DATE=${UPSTREAM_COMMIT_DATE}"
@@ -193,7 +195,7 @@ jobs:
           ENABLE_IPTV: ${{ inputs.enable_iptv || 'false' }}
           ENABLE_CCACHE: ${{ inputs.enable_ccache != false && 'true' || 'false' }}
         run: |
-          cp "${GITHUB_WORKSPACE}/configs/pt1570-h10.config" .config
+          bash "${GITHUB_WORKSPACE}/scripts/prepare-target-config.sh" config "${BUILD_TARGET}" "${GITHUB_WORKSPACE}/configs/pt1570-h10.config" > .config
           echo ">>> Targeting Youhua PT1570-H10-CU 2.5G (China Unicom) only"
 
           if [ "${ENABLE_IPTV}" = "true" ]; then
@@ -222,7 +224,9 @@ jobs:
           SINGBOX_WITH_NAIVE: ${{ inputs.singbox_with_naive || 'false' }}
         run: |
           REQUIRED_FLAGS=(
-            "CONFIG_TARGET_rtl9617c_generic_DEVICE_youhua_pt1570_h10_cu_2p5g=y"
+            "CONFIG_TARGET_${BUILD_TARGET}=y"
+            "CONFIG_TARGET_${BUILD_TARGET}_generic=y"
+            "CONFIG_TARGET_${BUILD_TARGET}_generic_DEVICE_youhua_pt1570_h10_cu_2p5g=y"
             'CONFIG_TARGET_OPTIMIZATION="-O2 -pipe -mcpu=cortex-a55"'
             "CONFIG_PACKAGE_wpad-mbedtls=y"
             "CONFIG_PACKAGE_kmod-rtw89-8852ce=y"
@@ -275,8 +279,8 @@ jobs:
 
           for forbidden in \
             "CONFIG_TARGET_MULTI_PROFILE=y" \
-            "CONFIG_TARGET_rtl9617c_generic_DEVICE_youhua_pt1570_h10_ct_2p5g=y" \
-            "CONFIG_TARGET_DEVICE_rtl9617c_generic_DEVICE_youhua_pt1570_h10_ct_2p5g=y" \
+            "CONFIG_TARGET_${BUILD_TARGET}_generic_DEVICE_youhua_pt1570_h10_ct_2p5g=y" \
+            "CONFIG_TARGET_DEVICE_${BUILD_TARGET}_generic_DEVICE_youhua_pt1570_h10_ct_2p5g=y" \
             "CONFIG_PACKAGE_sing-box-tiny=y" \
             "CONFIG_PACKAGE_ksmbd-server=y" \
             "CONFIG_PACKAGE_luci-app-ksmbd=y" \
@@ -288,6 +292,14 @@ jobs:
               MISSING=1
             fi
           done
+
+          # A renamed target must not silently select a different profile.
+          if grep -qx 'CONFIG_TARGET_MULTI_PROFILE=y' .config || \
+             grep -E '^CONFIG_TARGET(_DEVICE)?_(rtl9617c|taurus)_generic_DEVICE_.*=y$' .config | \
+               grep -vE "^CONFIG_TARGET(_DEVICE)?_${BUILD_TARGET}_generic_DEVICE_youhua_pt1570_h10_cu_2p5g=y$" > /dev/null; then
+            echo "::error::Unexpected device/profile selection in .config!"
+            MISSING=1
+          fi
 
           if [ "${MISSING}" -ne 0 ]; then
             echo "::error::One or more required packages were dropped during make defconfig!"
@@ -311,12 +323,12 @@ jobs:
             echo "arch=$(uname -m)"
             echo "ccache=${ENABLE_CCACHE}"
             git ls-tree HEAD tools toolchain rules.mk include/toolchain-build.mk include/target.mk include/host-build.mk
-            grep -E '^(CONFIG_TARGET_rtl9617c|CONFIG_TARGET_OPTIMIZATION|CONFIG_GCC_VERSION|CONFIG_BINUTILS_VERSION|CONFIG_LIBC|CONFIG_MUSL|CONFIG_CCACHE|CONFIG_USE_RUST|CONFIG_USE_LLVM|CONFIG_BPF_TOOLCHAIN)=' .config | sort || true
+            grep -E '^(CONFIG_TARGET_(taurus|rtl9617c)|CONFIG_TARGET_OPTIMIZATION|CONFIG_GCC_VERSION|CONFIG_BINUTILS_VERSION|CONFIG_LIBC|CONFIG_MUSL|CONFIG_CCACHE|CONFIG_USE_RUST|CONFIG_USE_LLVM|CONFIG_BPF_TOOLCHAIN)=' .config | sort || true
           } | sha256sum | cut -c1-16)"
           CFG_HASH="$(sha256sum .config | cut -c1-12)"
           DL_CFG_HASH="$(cat "${GITHUB_WORKSPACE}/configs/pt1570-h10.config" "${GITHUB_WORKSPACE}/configs/pt1500-h01.config" feeds.conf.default | sha256sum | cut -c1-12)"
 
-          TC_CACHE_PREFIX="tc-v1-${OS_ID}-rtl9617c-generic"
+          TC_CACHE_PREFIX="tc-v1-${OS_ID}-${BUILD_TARGET}-generic"
           TC_CACHE_KEY="${TC_CACHE_PREFIX}-${TC_HASH}"
           CCACHE_PREFIX="ccache-v1-${OS_ID}-pt1570-h10"
           CCACHE_KEY="${CCACHE_PREFIX}-${UPSTREAM_SHA}-${CFG_HASH}"
@@ -475,7 +487,7 @@ jobs:
         working-directory: immortalwrt
         run: |
           OUT_DIR="${GITHUB_WORKSPACE}/release_assets"
-          TARGET_DIR="bin/targets/rtl9617c/generic"
+          TARGET_DIR="bin/targets/${BUILD_TARGET}/generic"
           mkdir -p "${OUT_DIR}"
 
           echo ">>> Files in ${TARGET_DIR}:"
