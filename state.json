@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-22T01:18:16Z",
+  "updated_at": "2026-12-22T07:54:19Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "4512e95f2a43527f1b314020246f76f115800556",
-      "short": "4512e95f",
-      "timestamp": "2026-12-21T12:07:35Z",
-      "summary": "rtl9617c: config-6.18: panic on hung tasks and softlockups"
+      "id": "816b8c890dffa3b42c83e7074d30f7e8bb2cdf9d",
+      "short": "816b8c89",
+      "timestamp": "2026-12-22T06:55:49Z",
+      "summary": "rtl9617c: align target metadata, Kconfig, and docs with Realtek Taurus family"
     },
     "rtl9617c_packages": {
-      "id": "ef2d7167c0bfade384afdfdb1a8b8b278650790a",
-      "short": "ef2d7167",
-      "timestamp": "2026-12-21T18:43:40Z",
-      "summary": "chore(packages): bump multiwan to b0635f7 (2.4.0-r6) & qos-v2 to d9b6367 (2.0.0-r32)"
+      "id": "0839e8298e54d087c7cd0741f668e0c95cb7c790",
+      "short": "0839e829",
+      "timestamp": "2026-12-22T06:55:40Z",
+      "summary": "feat(soc): update submodules & docs for Realtek Taurus family (RTL9617C/9615C/9607DM)"
     },
     "rtl9617c_toys": {
-      "id": "d51f68d5aafefee24d63b0075a71a3d092abe592",
-      "short": "d51f68d5",
-      "timestamp": "2026-12-18T07:03:01Z",
-      "summary": "client-stats: add OpenWrt scan.mk buildroot signature & CI guard (1.0.0-r2)"
+      "id": "3a800fe0b31a49828b076f55c6126639b31bdf94",
+      "short": "3a800fe0",
+      "timestamp": "2026-12-22T06:55:45Z",
+      "summary": "feat(soc): detect Taurus SoC dynamically in pon-bridge & unify package titles"
     },
     "openwrt_momo": {
       "id": "201584dde933e9b1b094bca313719466cd1a3910",
@@ -56,7 +56,7 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-22T01:18:16Z",
+  "last_dispatched_at": "2026-12-22T07:54:19Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
@@ -65,18 +65,26 @@
     {
       "key": "rtl9617c_immortalwrt",
       "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "f74818cf",
-      "to": "4512e95f",
-      "timestamp": "2026-12-21T12:07:35Z",
-      "summary": "rtl9617c: config-6.18: panic on hung tasks and softlockups"
+      "from": "4512e95f",
+      "to": "816b8c89",
+      "timestamp": "2026-12-22T06:55:49Z",
+      "summary": "rtl9617c: align target metadata, Kconfig, and docs with Realtek Taurus family"
     },
     {
       "key": "rtl9617c_packages",
       "label": "crysister/rtl9617c-packages (main)",
-      "from": "955bb963",
-      "to": "ef2d7167",
-      "timestamp": "2026-12-21T18:43:40Z",
-      "summary": "chore(packages): bump multiwan to b0635f7 (2.4.0-r6) & qos-v2 to d9b6367 (2.0.0-r32)"
+      "from": "ef2d7167",
+      "to": "0839e829",
+      "timestamp": "2026-12-22T06:55:40Z",
+      "summary": "feat(soc): update submodules & docs for Realtek Taurus family (RTL9617C/9615C/9607DM)"
+    },
+    {
+      "key": "rtl9617c_toys",
+      "label": "crysister/rtl9617c-toys (main)",
+      "from": "d51f68d5",
+      "to": "3a800fe0",
+      "timestamp": "2026-12-22T06:55:45Z",
+      "summary": "feat(soc): detect Taurus SoC dynamically in pon-bridge & unify package titles"
     }
   ]
 }
