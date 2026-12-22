@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-20T08:41:54Z",
+  "updated_at": "2026-12-22T01:18:16Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "f74818cf058c734e16863ff4024e94664c271cf1",
-      "short": "f74818cf",
-      "timestamp": "2026-12-20T05:33:02Z",
-      "summary": "Fix source symlink for in-repo build pipeline"
+      "id": "4512e95f2a43527f1b314020246f76f115800556",
+      "short": "4512e95f",
+      "timestamp": "2026-12-21T12:07:35Z",
+      "summary": "rtl9617c: config-6.18: panic on hung tasks and softlockups"
     },
     "rtl9617c_packages": {
-      "id": "955bb9637cbce80103b1efe56ce9c6f26509411f",
-      "short": "955bb963",
-      "timestamp": "2026-12-20T03:04:26Z",
-      "summary": "chore(fxs): sync rtl9617c-fxs submodule (Si32192, SIP, CID) and add SIP CI gate"
+      "id": "ef2d7167c0bfade384afdfdb1a8b8b278650790a",
+      "short": "ef2d7167",
+      "timestamp": "2026-12-21T18:43:40Z",
+      "summary": "chore(packages): bump multiwan to b0635f7 (2.4.0-r6) & qos-v2 to d9b6367 (2.0.0-r32)"
     },
     "rtl9617c_toys": {
       "id": "d51f68d5aafefee24d63b0075a71a3d092abe592",
@@ -56,7 +56,7 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-20T08:41:54Z",
+  "last_dispatched_at": "2026-12-22T01:18:16Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
@@ -65,18 +65,18 @@
     {
       "key": "rtl9617c_immortalwrt",
       "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "83001fb0",
-      "to": "f74818cf",
-      "timestamp": "2026-12-20T05:33:02Z",
-      "summary": "Fix source symlink for in-repo build pipeline"
+      "from": "f74818cf",
+      "to": "4512e95f",
+      "timestamp": "2026-12-21T12:07:35Z",
+      "summary": "rtl9617c: config-6.18: panic on hung tasks and softlockups"
     },
     {
       "key": "rtl9617c_packages",
       "label": "crysister/rtl9617c-packages (main)",
-      "from": "95d1d569",
-      "to": "955bb963",
-      "timestamp": "2026-12-20T03:04:26Z",
-      "summary": "chore(fxs): sync rtl9617c-fxs submodule (Si32192, SIP, CID) and add SIP CI gate"
+      "from": "955bb963",
+      "to": "ef2d7167",
+      "timestamp": "2026-12-21T18:43:40Z",
+      "summary": "chore(packages): bump multiwan to b0635f7 (2.4.0-r6) & qos-v2 to d9b6367 (2.0.0-r32)"
     }
   ]
 }
