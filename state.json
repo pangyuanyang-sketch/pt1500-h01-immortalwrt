@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-22T07:54:19Z",
+  "updated_at": "2026-12-22T11:38:19Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "816b8c890dffa3b42c83e7074d30f7e8bb2cdf9d",
-      "short": "816b8c89",
-      "timestamp": "2026-12-22T06:55:49Z",
-      "summary": "rtl9617c: align target metadata, Kconfig, and docs with Realtek Taurus family"
+      "id": "683c49de1d5b059f51303e48f9b004de57eaa8fd",
+      "short": "683c49de",
+      "timestamp": "2026-12-22T08:46:49Z",
+      "summary": "Make rtl9617c-packages components selectable in workflow dispatch"
     },
     "rtl9617c_packages": {
       "id": "0839e8298e54d087c7cd0741f668e0c95cb7c790",
@@ -32,10 +32,10 @@
       "summary": "1.14.10"
     },
     "luci_theme_argon": {
-      "id": "v3.2.2",
-      "short": "v3.2.2",
-      "timestamp": "2026-12-14T07:28:36Z",
-      "summary": "v3.2.2"
+      "id": "v3.2.3",
+      "short": "v3.2.3",
+      "timestamp": "2026-12-22T08:06:03Z",
+      "summary": "v3.2.3"
     },
     "unishare": {
       "id": "7dff0a2b30fd8432489bfc0fc99d39e9d9115e50",
@@ -56,7 +56,7 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-22T07:54:19Z",
+  "last_dispatched_at": "2026-12-22T11:38:19Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
@@ -65,26 +65,18 @@
     {
       "key": "rtl9617c_immortalwrt",
       "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "4512e95f",
-      "to": "816b8c89",
-      "timestamp": "2026-12-22T06:55:49Z",
-      "summary": "rtl9617c: align target metadata, Kconfig, and docs with Realtek Taurus family"
+      "from": "816b8c89",
+      "to": "683c49de",
+      "timestamp": "2026-12-22T08:46:49Z",
+      "summary": "Make rtl9617c-packages components selectable in workflow dispatch"
     },
     {
-      "key": "rtl9617c_packages",
-      "label": "crysister/rtl9617c-packages (main)",
-      "from": "ef2d7167",
-      "to": "0839e829",
-      "timestamp": "2026-12-22T06:55:40Z",
-      "summary": "feat(soc): update submodules & docs for Realtek Taurus family (RTL9617C/9615C/9607DM)"
-    },
-    {
-      "key": "rtl9617c_toys",
-      "label": "crysister/rtl9617c-toys (main)",
-      "from": "d51f68d5",
-      "to": "3a800fe0",
-      "timestamp": "2026-12-22T06:55:45Z",
-      "summary": "feat(soc): detect Taurus SoC dynamically in pon-bridge & unify package titles"
+      "key": "luci_theme_argon",
+      "label": "jerrykuku/luci-theme-argon (latest release)",
+      "from": "v3.2.2",
+      "to": "v3.2.3",
+      "timestamp": "2026-12-22T08:06:03Z",
+      "summary": "v3.2.3"
     }
   ]
 }
