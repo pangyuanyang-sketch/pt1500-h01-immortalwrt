@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T15:01:54Z",
+  "updated_at": "2026-12-23T16:28:59Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
       "id": "71c78e1de9ec11e53f7ad3b2e212d6ebffe40a49",
@@ -26,10 +26,10 @@
       "summary": "fix: keep flags interval/auto-merge only for ip/port sets"
     },
     "sing_box": {
-      "id": "v1.14.10",
-      "short": "v1.14.10",
-      "timestamp": "2026-12-18T08:28:58Z",
-      "summary": "1.14.10"
+      "id": "v1.14.11",
+      "short": "v1.14.11",
+      "timestamp": "2026-12-23T10:07:38Z",
+      "summary": "1.14.11"
     },
     "luci_theme_argon": {
       "id": "v3.2.3",
@@ -56,35 +56,19 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-22T15:01:54Z",
+  "last_dispatched_at": "2026-12-23T16:28:59Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
   ],
   "last_changes": [
     {
-      "key": "rtl9617c_immortalwrt",
-      "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "683c49de",
-      "to": "71c78e1d",
-      "timestamp": "2026-12-22T13:56:00Z",
-      "summary": "taurus: pon/xgpon: quiet expected T-CONT flush timeout and trim poll to 1 ms"
-    },
-    {
-      "key": "rtl9617c_packages",
-      "label": "crysister/rtl9617c-packages (main)",
-      "from": "0839e829",
-      "to": "5649317d",
-      "timestamp": "2026-12-22T13:45:27Z",
-      "summary": "build(target): support both TARGET_taurus and TARGET_rtl9617c across all submodules"
-    },
-    {
-      "key": "rtl9617c_toys",
-      "label": "crysister/rtl9617c-toys (main)",
-      "from": "3a800fe0",
-      "to": "c99f6fc2",
-      "timestamp": "2026-12-22T13:48:10Z",
-      "summary": "build(target): support both TARGET_taurus and TARGET_rtl9617c across toys"
+      "key": "sing_box",
+      "label": "SagerNet/sing-box (latest release)",
+      "from": "v1.14.10",
+      "to": "v1.14.11",
+      "timestamp": "2026-12-23T10:07:38Z",
+      "summary": "1.14.11"
     }
   ]
 }
