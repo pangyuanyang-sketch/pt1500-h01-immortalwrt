@@ -1,0 +1,10 @@
+{
+	"luci-cpuinfo": {
+		"description": "Grant read access to luci.getCPUInfo for Overview architecture display",
+		"read": {
+			"ubus": {
+				"luci": [ "getCPUInfo" ]
+			}
+		}
+	}
+}
