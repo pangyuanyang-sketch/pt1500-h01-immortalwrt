@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T14:34:42Z",
+  "updated_at": "2026-12-24T16:21:26Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
       "id": "b0799c530cd6245be4fea8246216867e811e4f0a",
@@ -8,10 +8,10 @@
       "summary": "taurus: ni: default ace_rx=0 and use non-ACE attributes for WFO RX and WAN DeepQ"
     },
     "rtl9617c_packages": {
-      "id": "5649317d6445039001bf9888c6fa866db126023c",
-      "short": "5649317d",
-      "timestamp": "2026-12-22T13:45:27Z",
-      "summary": "build(target): support both TARGET_taurus and TARGET_rtl9617c across all submodules"
+      "id": "12718cba02cac73412a1f0b9fe6e06e2ef46c044",
+      "short": "12718cba",
+      "timestamp": "2026-12-24T15:42:30Z",
+      "summary": "chore(pon): bump rtl9617c-pon-control to 0.11.0-r21 (ANI-G TEST and live BOSA DDM)"
     },
     "rtl9617c_toys": {
       "id": "c99f6fc2483d2eeb0ddbe014b9391a733682df81",
@@ -56,19 +56,19 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-24T14:34:42Z",
+  "last_dispatched_at": "2026-12-24T16:21:26Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
   ],
   "last_changes": [
     {
-      "key": "rtl9617c_immortalwrt",
-      "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "71c78e1d",
-      "to": "b0799c53",
-      "timestamp": "2026-12-24T12:43:31Z",
-      "summary": "taurus: ni: default ace_rx=0 and use non-ACE attributes for WFO RX and WAN DeepQ"
+      "key": "rtl9617c_packages",
+      "label": "crysister/rtl9617c-packages (main)",
+      "from": "5649317d",
+      "to": "12718cba",
+      "timestamp": "2026-12-24T15:42:30Z",
+      "summary": "chore(pon): bump rtl9617c-pon-control to 0.11.0-r21 (ANI-G TEST and live BOSA DDM)"
     }
   ]
 }
