@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-23T16:28:59Z",
+  "updated_at": "2026-12-24T14:34:42Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "71c78e1de9ec11e53f7ad3b2e212d6ebffe40a49",
-      "short": "71c78e1d",
-      "timestamp": "2026-12-22T13:56:00Z",
-      "summary": "taurus: pon/xgpon: quiet expected T-CONT flush timeout and trim poll to 1 ms"
+      "id": "b0799c530cd6245be4fea8246216867e811e4f0a",
+      "short": "b0799c53",
+      "timestamp": "2026-12-24T12:43:31Z",
+      "summary": "taurus: ni: default ace_rx=0 and use non-ACE attributes for WFO RX and WAN DeepQ"
     },
     "rtl9617c_packages": {
       "id": "5649317d6445039001bf9888c6fa866db126023c",
@@ -56,19 +56,19 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-23T16:28:59Z",
+  "last_dispatched_at": "2026-12-24T14:34:42Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
   ],
   "last_changes": [
     {
-      "key": "sing_box",
-      "label": "SagerNet/sing-box (latest release)",
-      "from": "v1.14.10",
-      "to": "v1.14.11",
-      "timestamp": "2026-12-23T10:07:38Z",
-      "summary": "1.14.11"
+      "key": "rtl9617c_immortalwrt",
+      "label": "crysister/rtl9617c-immortalwrt (master)",
+      "from": "71c78e1d",
+      "to": "b0799c53",
+      "timestamp": "2026-12-24T12:43:31Z",
+      "summary": "taurus: ni: default ace_rx=0 and use non-ACE attributes for WFO RX and WAN DeepQ"
     }
   ]
 }
