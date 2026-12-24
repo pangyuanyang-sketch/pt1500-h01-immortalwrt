@@ -1,0 +1,15 @@
+#!/bin/sh
+# Output readable SoC/CPU architecture string for LuCI Overview (getCPUInfo)
+cores=$(grep -c '^processor' /proc/cpuinfo 2>/dev/null)
+part=$(awk -F': ' '/^CPU part/{print $2; exit}' /proc/cpuinfo 2>/dev/null)
+case "$part" in
+	0xd05) model="ARM Cortex-A55" ;;
+	0xd03) model="ARM Cortex-A53" ;;
+	*) model=$(awk -F': ' '/^model name/{print $2; exit}' /proc/cpuinfo 2>/dev/null) ;;
+esac
+[ -n "$model" ] || model="ARMv8 Processor"
+if [ -n "$cores" ] && [ "$cores" -gt 1 ]; then
+	printf '%s x %s\n' "$model" "$cores"
+else
+	printf '%s\n' "$model"
+fi
