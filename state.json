@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-25T16:27:39Z",
+  "updated_at": "2026-12-25T21:30:56Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "736fa2b445ee7faeb2e4dfd35c0e0e3a849ea7db",
-      "short": "736fa2b4",
-      "timestamp": "2026-12-25T14:32:35Z",
-      "summary": "taurus: fix hard-freeze races, residual HW ACE, FE flow orphaning, and flowtable UAF"
+      "id": "58c68ca206d70abee37ed1b0da16926f027a2ff4",
+      "short": "58c68ca2",
+      "timestamp": "2026-12-25T17:58:02Z",
+      "summary": "taurus: pon/epon: add per-LLID epoch-guarded epon_deregister sysfs primitive"
     },
     "rtl9617c_packages": {
-      "id": "d7e2e87ca045ed151cb3f52872cd547094916e67",
-      "short": "d7e2e87c",
-      "timestamp": "2026-12-25T06:41:50Z",
-      "summary": "chore(fttr): bump openwrt-fttr (f5a8108, r8) & luci-app-fttr (03255df, r3) for G.988 0x8000 sentinel fix"
+      "id": "588559584bd09b7f218dc72c30e1f0dde4c6e925",
+      "short": "58855958",
+      "timestamp": "2026-12-25T17:57:57Z",
+      "summary": "chore(pon-control): bump rtl9617c-pon-control (2d7f04f, 0.11.0-r23)"
     },
     "rtl9617c_toys": {
       "id": "c99f6fc2483d2eeb0ddbe014b9391a733682df81",
@@ -56,7 +56,7 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-25T16:27:39Z",
+  "last_dispatched_at": "2026-12-25T21:30:56Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
@@ -65,10 +65,18 @@
     {
       "key": "rtl9617c_immortalwrt",
       "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "b0799c53",
-      "to": "736fa2b4",
-      "timestamp": "2026-12-25T14:32:35Z",
-      "summary": "taurus: fix hard-freeze races, residual HW ACE, FE flow orphaning, and flowtable UAF"
+      "from": "736fa2b4",
+      "to": "58c68ca2",
+      "timestamp": "2026-12-25T17:58:02Z",
+      "summary": "taurus: pon/epon: add per-LLID epoch-guarded epon_deregister sysfs primitive"
+    },
+    {
+      "key": "rtl9617c_packages",
+      "label": "crysister/rtl9617c-packages (main)",
+      "from": "d7e2e87c",
+      "to": "58855958",
+      "timestamp": "2026-12-25T17:57:57Z",
+      "summary": "chore(pon-control): bump rtl9617c-pon-control (2d7f04f, 0.11.0-r23)"
     }
   ]
 }
