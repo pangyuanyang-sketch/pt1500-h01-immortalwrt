@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T16:21:26Z",
+  "updated_at": "2026-12-25T08:53:35Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
       "id": "b0799c530cd6245be4fea8246216867e811e4f0a",
@@ -8,10 +8,10 @@
       "summary": "taurus: ni: default ace_rx=0 and use non-ACE attributes for WFO RX and WAN DeepQ"
     },
     "rtl9617c_packages": {
-      "id": "12718cba02cac73412a1f0b9fe6e06e2ef46c044",
-      "short": "12718cba",
-      "timestamp": "2026-12-24T15:42:30Z",
-      "summary": "chore(pon): bump rtl9617c-pon-control to 0.11.0-r21 (ANI-G TEST and live BOSA DDM)"
+      "id": "d7e2e87ca045ed151cb3f52872cd547094916e67",
+      "short": "d7e2e87c",
+      "timestamp": "2026-12-25T06:41:50Z",
+      "summary": "chore(fttr): bump openwrt-fttr (f5a8108, r8) & luci-app-fttr (03255df, r3) for G.988 0x8000 sentinel fix"
     },
     "rtl9617c_toys": {
       "id": "c99f6fc2483d2eeb0ddbe014b9391a733682df81",
@@ -56,7 +56,7 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-24T16:21:26Z",
+  "last_dispatched_at": "2026-12-25T08:53:35Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
@@ -65,10 +65,10 @@
     {
       "key": "rtl9617c_packages",
       "label": "crysister/rtl9617c-packages (main)",
-      "from": "5649317d",
-      "to": "12718cba",
-      "timestamp": "2026-12-24T15:42:30Z",
-      "summary": "chore(pon): bump rtl9617c-pon-control to 0.11.0-r21 (ANI-G TEST and live BOSA DDM)"
+      "from": "12718cba",
+      "to": "d7e2e87c",
+      "timestamp": "2026-12-25T06:41:50Z",
+      "summary": "chore(fttr): bump openwrt-fttr (f5a8108, r8) & luci-app-fttr (03255df, r3) for G.988 0x8000 sentinel fix"
     }
   ]
 }
