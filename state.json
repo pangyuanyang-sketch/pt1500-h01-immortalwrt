@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-25T08:53:35Z",
+  "updated_at": "2026-12-25T16:27:39Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "b0799c530cd6245be4fea8246216867e811e4f0a",
-      "short": "b0799c53",
-      "timestamp": "2026-12-24T12:43:31Z",
-      "summary": "taurus: ni: default ace_rx=0 and use non-ACE attributes for WFO RX and WAN DeepQ"
+      "id": "736fa2b445ee7faeb2e4dfd35c0e0e3a849ea7db",
+      "short": "736fa2b4",
+      "timestamp": "2026-12-25T14:32:35Z",
+      "summary": "taurus: fix hard-freeze races, residual HW ACE, FE flow orphaning, and flowtable UAF"
     },
     "rtl9617c_packages": {
       "id": "d7e2e87ca045ed151cb3f52872cd547094916e67",
@@ -56,19 +56,19 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-25T08:53:35Z",
+  "last_dispatched_at": "2026-12-25T16:27:39Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
   ],
   "last_changes": [
     {
-      "key": "rtl9617c_packages",
-      "label": "crysister/rtl9617c-packages (main)",
-      "from": "12718cba",
-      "to": "d7e2e87c",
-      "timestamp": "2026-12-25T06:41:50Z",
-      "summary": "chore(fttr): bump openwrt-fttr (f5a8108, r8) & luci-app-fttr (03255df, r3) for G.988 0x8000 sentinel fix"
+      "key": "rtl9617c_immortalwrt",
+      "label": "crysister/rtl9617c-immortalwrt (master)",
+      "from": "b0799c53",
+      "to": "736fa2b4",
+      "timestamp": "2026-12-25T14:32:35Z",
+      "summary": "taurus: fix hard-freeze races, residual HW ACE, FE flow orphaning, and flowtable UAF"
     }
   ]
 }
