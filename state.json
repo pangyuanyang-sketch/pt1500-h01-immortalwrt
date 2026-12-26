@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-26T08:30:21Z",
+  "updated_at": "2026-12-26T15:12:01Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "3ad9f070994569e3ef1e609f550a2918d13a9437",
-      "short": "3ad9f070",
-      "timestamp": "2026-12-26T07:41:51Z",
-      "summary": "taurus: retry multicast teardown without reusing live channels"
+      "id": "2ddaf6147ccb8aa20fa4736f3494526d55948fcf",
+      "short": "2ddaf614",
+      "timestamp": "2026-12-26T13:23:13Z",
+      "summary": "feeds: bump packages to 4581e7cea0c3 to fix ttyd exit with libwebsockets 5.1"
     },
     "rtl9617c_packages": {
-      "id": "7d816d1c8a0c0b740da0f7e773c54509d8f67512",
-      "short": "7d816d1c",
-      "timestamp": "2026-12-26T07:45:11Z",
-      "summary": "Bump rtl9617c-wfo (#10) and adapt PE/PON/IPTV packages for pe-radio-{rx,tx}.bin"
+      "id": "1c449ba64c81fa0e6e62d4babf929cde20f7857c",
+      "short": "1c449ba6",
+      "timestamp": "2026-12-26T11:44:03Z",
+      "summary": "rtl9617c-wfo: bump to r14 (NI EQ buffer chain reclamation on detach/recovery)"
     },
     "rtl9617c_toys": {
       "id": "c99f6fc2483d2eeb0ddbe014b9391a733682df81",
@@ -56,7 +56,7 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-26T08:30:21Z",
+  "last_dispatched_at": "2026-12-26T15:12:01Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
@@ -65,18 +65,18 @@
     {
       "key": "rtl9617c_immortalwrt",
       "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "58c68ca2",
-      "to": "3ad9f070",
-      "timestamp": "2026-12-26T07:41:51Z",
-      "summary": "taurus: retry multicast teardown without reusing live channels"
+      "from": "3ad9f070",
+      "to": "2ddaf614",
+      "timestamp": "2026-12-26T13:23:13Z",
+      "summary": "feeds: bump packages to 4581e7cea0c3 to fix ttyd exit with libwebsockets 5.1"
     },
     {
       "key": "rtl9617c_packages",
       "label": "crysister/rtl9617c-packages (main)",
-      "from": "58855958",
-      "to": "7d816d1c",
-      "timestamp": "2026-12-26T07:45:11Z",
-      "summary": "Bump rtl9617c-wfo (#10) and adapt PE/PON/IPTV packages for pe-radio-{rx,tx}.bin"
+      "from": "7d816d1c",
+      "to": "1c449ba6",
+      "timestamp": "2026-12-26T11:44:03Z",
+      "summary": "rtl9617c-wfo: bump to r14 (NI EQ buffer chain reclamation on detach/recovery)"
     }
   ]
 }
