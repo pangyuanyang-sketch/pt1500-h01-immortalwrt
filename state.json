@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-27T04:51:28Z",
+  "updated_at": "2026-12-27T10:02:51Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "86e3221ba2f8fa046d9cb2cd46d209f1a86a32a4",
-      "short": "86e3221b",
-      "timestamp": "2026-12-27T04:26:07Z",
-      "summary": "taurus: pon/ni: fix XG-PON PUCIF_CTRL, PUC_BPCNTL polarity, ITU shapers, and WAN DeepQ REFILL_THS"
+      "id": "3e286031c3999a0026675cae27b3c4277fc491f0",
+      "short": "3e286031",
+      "timestamp": "2026-12-27T08:01:24Z",
+      "summary": "wifi-scripts: tune 5G 160MHz / 2.4G ACS defaults, gate beacon_prot, and enable U-APSD (r7)"
     },
     "rtl9617c_packages": {
-      "id": "ec0d4b15bc2798031f00c6b344552a9126a006b0",
-      "short": "ec0d4b15",
-      "timestamp": "2026-12-27T04:25:45Z",
-      "summary": "rtl9617c-wfo: bump to r15 (STA/repeater EDCA, low-rate A-MSDU, RPQ drain ordering)"
+      "id": "ed6cea02a516e677a2e298d73c12cba2a42f5db1",
+      "short": "ed6cea02",
+      "timestamp": "2026-12-27T08:01:20Z",
+      "summary": "rtl9617c-wfo/pe-offload: bump wfo to r16 (PE0 BA reorder ring & hardening) and pe-offload to r5"
     },
     "rtl9617c_toys": {
       "id": "c99f6fc2483d2eeb0ddbe014b9391a733682df81",
@@ -56,7 +56,7 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-27T04:51:28Z",
+  "last_dispatched_at": "2026-12-27T10:02:51Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
@@ -65,18 +65,18 @@
     {
       "key": "rtl9617c_immortalwrt",
       "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "2ddaf614",
-      "to": "86e3221b",
-      "timestamp": "2026-12-27T04:26:07Z",
-      "summary": "taurus: pon/ni: fix XG-PON PUCIF_CTRL, PUC_BPCNTL polarity, ITU shapers, and WAN DeepQ REFILL_THS"
+      "from": "86e3221b",
+      "to": "3e286031",
+      "timestamp": "2026-12-27T08:01:24Z",
+      "summary": "wifi-scripts: tune 5G 160MHz / 2.4G ACS defaults, gate beacon_prot, and enable U-APSD (r7)"
     },
     {
       "key": "rtl9617c_packages",
       "label": "crysister/rtl9617c-packages (main)",
-      "from": "1c449ba6",
-      "to": "ec0d4b15",
-      "timestamp": "2026-12-27T04:25:45Z",
-      "summary": "rtl9617c-wfo: bump to r15 (STA/repeater EDCA, low-rate A-MSDU, RPQ drain ordering)"
+      "from": "ec0d4b15",
+      "to": "ed6cea02",
+      "timestamp": "2026-12-27T08:01:20Z",
+      "summary": "rtl9617c-wfo/pe-offload: bump wfo to r16 (PE0 BA reorder ring & hardening) and pe-offload to r5"
     }
   ]
 }
