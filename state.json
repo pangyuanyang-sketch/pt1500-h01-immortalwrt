@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-27T10:02:51Z",
+  "updated_at": "2026-12-27T16:54:32Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "3e286031c3999a0026675cae27b3c4277fc491f0",
-      "short": "3e286031",
-      "timestamp": "2026-12-27T08:01:24Z",
-      "summary": "wifi-scripts: tune 5G 160MHz / 2.4G ACS defaults, gate beacon_prot, and enable U-APSD (r7)"
+      "id": "81d6efd4fef5a5ee790eb3aefa613b7cea646a4e",
+      "short": "81d6efd4",
+      "timestamp": "2026-12-27T12:37:11Z",
+      "summary": "hostapd/wifi-scripts: add exact -vwnm probe for default 802.11v bss_transition (r8/r9)"
     },
     "rtl9617c_packages": {
-      "id": "ed6cea02a516e677a2e298d73c12cba2a42f5db1",
-      "short": "ed6cea02",
-      "timestamp": "2026-12-27T08:01:20Z",
-      "summary": "rtl9617c-wfo/pe-offload: bump wfo to r16 (PE0 BA reorder ring & hardening) and pe-offload to r5"
+      "id": "2060898603eca21a389ef62ac352f968ab7b55a5",
+      "short": "20608986",
+      "timestamp": "2026-12-27T15:56:52Z",
+      "summary": "rtl9617c-wfo: bump to r21 (PS peer limit 1024/128 + 25% awake SWQ reserve)"
     },
     "rtl9617c_toys": {
       "id": "c99f6fc2483d2eeb0ddbe014b9391a733682df81",
@@ -56,7 +56,7 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-27T10:02:51Z",
+  "last_dispatched_at": "2026-12-27T16:54:32Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
@@ -65,18 +65,18 @@
     {
       "key": "rtl9617c_immortalwrt",
       "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "86e3221b",
-      "to": "3e286031",
-      "timestamp": "2026-12-27T08:01:24Z",
-      "summary": "wifi-scripts: tune 5G 160MHz / 2.4G ACS defaults, gate beacon_prot, and enable U-APSD (r7)"
+      "from": "3e286031",
+      "to": "81d6efd4",
+      "timestamp": "2026-12-27T12:37:11Z",
+      "summary": "hostapd/wifi-scripts: add exact -vwnm probe for default 802.11v bss_transition (r8/r9)"
     },
     {
       "key": "rtl9617c_packages",
       "label": "crysister/rtl9617c-packages (main)",
-      "from": "ec0d4b15",
-      "to": "ed6cea02",
-      "timestamp": "2026-12-27T08:01:20Z",
-      "summary": "rtl9617c-wfo/pe-offload: bump wfo to r16 (PE0 BA reorder ring & hardening) and pe-offload to r5"
+      "from": "ed6cea02",
+      "to": "20608986",
+      "timestamp": "2026-12-27T15:56:52Z",
+      "summary": "rtl9617c-wfo: bump to r21 (PS peer limit 1024/128 + 25% awake SWQ reserve)"
     }
   ]
 }
