@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-27T16:54:32Z",
+  "updated_at": "2026-12-27T21:22:14Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "81d6efd4fef5a5ee790eb3aefa613b7cea646a4e",
-      "short": "81d6efd4",
-      "timestamp": "2026-12-27T12:37:11Z",
-      "summary": "hostapd/wifi-scripts: add exact -vwnm probe for default 802.11v bss_transition (r8/r9)"
+      "id": "d69e36250827b10ae31aa595258a02f5b1dafb45",
+      "short": "d69e3625",
+      "timestamp": "2026-12-27T20:18:51Z",
+      "summary": "mac80211: rtw89: sync upstream OpenWrt 014-021 fixes and align 100-139 patch stack"
     },
     "rtl9617c_packages": {
-      "id": "2060898603eca21a389ef62ac352f968ab7b55a5",
-      "short": "20608986",
-      "timestamp": "2026-12-27T15:56:52Z",
-      "summary": "rtl9617c-wfo: bump to r21 (PS peer limit 1024/128 + 25% awake SWQ reserve)"
+      "id": "6ec5d8d6d901330ef11477692407061cfc5562f1",
+      "short": "6ec5d8d6",
+      "timestamp": "2026-12-27T20:04:33Z",
+      "summary": "rtl9617c-wfo: bump to r22 (5G SWQ/PS headroom, VI/VO-only WMM contention & EDCA smoothing)"
     },
     "rtl9617c_toys": {
       "id": "c99f6fc2483d2eeb0ddbe014b9391a733682df81",
@@ -56,7 +56,7 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-27T16:54:32Z",
+  "last_dispatched_at": "2026-12-27T21:22:14Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
@@ -65,18 +65,18 @@
     {
       "key": "rtl9617c_immortalwrt",
       "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "3e286031",
-      "to": "81d6efd4",
-      "timestamp": "2026-12-27T12:37:11Z",
-      "summary": "hostapd/wifi-scripts: add exact -vwnm probe for default 802.11v bss_transition (r8/r9)"
+      "from": "81d6efd4",
+      "to": "d69e3625",
+      "timestamp": "2026-12-27T20:18:51Z",
+      "summary": "mac80211: rtw89: sync upstream OpenWrt 014-021 fixes and align 100-139 patch stack"
     },
     {
       "key": "rtl9617c_packages",
       "label": "crysister/rtl9617c-packages (main)",
-      "from": "ed6cea02",
-      "to": "20608986",
-      "timestamp": "2026-12-27T15:56:52Z",
-      "summary": "rtl9617c-wfo: bump to r21 (PS peer limit 1024/128 + 25% awake SWQ reserve)"
+      "from": "20608986",
+      "to": "6ec5d8d6",
+      "timestamp": "2026-12-27T20:04:33Z",
+      "summary": "rtl9617c-wfo: bump to r22 (5G SWQ/PS headroom, VI/VO-only WMM contention & EDCA smoothing)"
     }
   ]
 }
