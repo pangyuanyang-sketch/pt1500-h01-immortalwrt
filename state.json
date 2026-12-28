@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T11:05:32Z",
+  "updated_at": "2026-12-28T13:52:52Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
       "id": "d973972d445bdedf74c779cb2061b04c5ce0a09f",
@@ -56,27 +56,10 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-28T11:05:32Z",
+  "last_dispatched_at": "2026-12-28T13:52:52Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
   ],
-  "last_changes": [
-    {
-      "key": "rtl9617c_immortalwrt",
-      "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "d69e3625",
-      "to": "d973972d",
-      "timestamp": "2026-12-28T09:53:06Z",
-      "summary": "taurus: mac80211/rtw89: bump WFO ABI to v4 and add STA TX sequence sync"
-    },
-    {
-      "key": "rtl9617c_packages",
-      "label": "crysister/rtl9617c-packages (main)",
-      "from": "6ec5d8d6",
-      "to": "1e09500d",
-      "timestamp": "2026-12-28T10:04:12Z",
-      "summary": "luci-app-rtl9617c-qos-v2: bump to r36 (decouple NIC offload from QoS enable & fix WRED VoQ 0/1 escalation)"
-    }
-  ]
+  "last_changes": []
 }
