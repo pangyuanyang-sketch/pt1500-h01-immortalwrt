@@ -22,7 +22,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-DEFAULT_REPO = "pangyuanyang-sketch/pt1500-h01-immortalwrt"
+DEFAULT_REPO = "wlyy666/pt1500-h01-immortalwrt"
 
 BOARD_CONFIG = {
     "pt1570-h10-cu": {

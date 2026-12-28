@@ -21,7 +21,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-DEFAULT_TARGET_REPO = "pangyuanyang-sketch/pt1500-h01-immortalwrt"
+DEFAULT_TARGET_REPO = "wlyy666/pt1500-h01-immortalwrt"
 DEFAULT_TARGET_REF = "main"
 
 WORKFLOWS = [
