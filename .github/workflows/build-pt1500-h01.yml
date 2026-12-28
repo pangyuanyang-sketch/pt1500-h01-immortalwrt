@@ -237,6 +237,8 @@ jobs:
             "CONFIG_PACKAGE_momo=y"
             "CONFIG_PACKAGE_luci-app-momo=y"
             "CONFIG_PACKAGE_sing-box=y"
+            "CONFIG_PACKAGE_kmod-nft-queue=y"
+            "CONFIG_PACKAGE_kmod-nfnetlink-queue=y"
             "CONFIG_PACKAGE_zerotier=y"
             "CONFIG_PACKAGE_luci-app-zerotier=y"
             "CONFIG_PACKAGE_kmod-tcp-bbr=y"
