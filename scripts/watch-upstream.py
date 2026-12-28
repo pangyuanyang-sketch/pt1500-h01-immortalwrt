@@ -142,6 +142,33 @@ def parse_iso_utc(ts):
     return datetime.datetime.fromisoformat(ts).astimezone(datetime.timezone.utc)
 
 
+def get_cst_now(now_utc):
+    """Return current time in Asia/Shanghai (UTC+8)."""
+    try:
+        from zoneinfo import ZoneInfo
+
+        return now_utc.astimezone(ZoneInfo("Asia/Shanghai"))
+    except Exception:
+        return now_utc.astimezone(datetime.timezone(datetime.timedelta(hours=8)))
+
+
+def is_in_quiet_hours(now_local, window):
+    """Check whether now_local falls inside an HH:MM-HH:MM window (e.g. 02:00-09:00)."""
+    if not window or "-" not in window:
+        return False
+    start_s, end_s = window.split("-", 1)
+    sh, sm = (int(x) for x in start_s.strip().split(":", 1))
+    eh, em = (int(x) for x in end_s.strip().split(":", 1))
+    cur_min = now_local.hour * 60 + now_local.minute
+    start_min = sh * 60 + sm
+    end_min = eh * 60 + em
+    if start_min == end_min:
+        return False
+    if start_min < end_min:
+        return start_min <= cur_min < end_min
+    return cur_min >= start_min or cur_min < end_min
+
+
 def fetch_upstream_item(item, token):
     kind = item["type"]
     repo = item["repo"]
@@ -281,6 +308,11 @@ def main():
         help="Debounce quiet window in minutes after the newest upstream commit.",
     )
     parser.add_argument(
+        "--quiet-hours",
+        default="",
+        help="Optional Asia/Shanghai HH:MM-HH:MM window to defer auto-builds (e.g. 02:00-09:00).",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Check upstreams and print decision without dispatching or writing state.",
@@ -382,7 +414,21 @@ def main():
     for c in changes:
         print(f"  * {c['label']}: {c['from']} -> {c['to']} ({c['summary']})")
 
-    # Case 4: Check whether any build workflow is already running/queued
+    # Case 4: Defer auto-builds during configured quiet hours (e.g. 02:00-09:00 Asia/Shanghai)
+    if not args.force and args.quiet_hours:
+        now_local = get_cst_now(now_utc)
+        if is_in_quiet_hours(now_local, args.quiet_hours):
+            set_github_output("state_changed", "false")
+            set_github_output("dispatched", "false")
+            decision = (
+                f"Deferred: current time {now_local.strftime('%H:%M')} CST is inside quiet hours "
+                f"({args.quiet_hours}); pending updates will build after quiet hours end."
+            )
+            print(f">>> {decision}")
+            write_step_summary(build_summary_md(decision, current_items, prev_items, changes))
+            return 0
+
+    # Case 5: Check whether any build workflow is already running/queued
     if not args.force:
         active = find_active_runs(args.target_repo, token)
         if active:

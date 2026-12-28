@@ -40,7 +40,7 @@
 ## 自动追更与手动触发云编译
 
 ### 自动巡检追更（默认开启）
-- **Watch Upstream & Auto Build** 工作流在每小时第 `07`、`37` 分钟错峰自动调用 `scripts/watch-upstream.py`，对比以下上游仓的最新提交/正式版与 `upstream-state` 分支记录的基线：
+- **Watch Upstream & Auto Build** 工作流在北京时间 **09:00–01:59**（`cron: '7,37 1-17 * * *'` UTC）每小时第 `07`、`37` 分钟错峰自动调用 `scripts/watch-upstream.py`；**02:00–08:59 为夜间静默时段**，期间所有上游更新统一顺延至 **09:00 后** 合并触发一次编译。对比以下上游仓的最新提交/正式版与 `upstream-state` 分支记录的基线：
   - `crysister/rtl9617c-immortalwrt` (`master`)、`crysister/rtl9617c-packages` (`main`)、`crysister/rtl9617c-toys` (`main`)
   - `nikkinikki-org/OpenWrt-momo` (`main`)、`SagerNet/sing-box`（最新正式版）、`jerrykuku/luci-theme-argon`（最新正式版）
   - `linkease/nas-packages`（`unishare` / `webdav2` 路径）与 `linkease/nas-packages-luci`（`luci-app-unishare` 路径）
