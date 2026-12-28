@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-27T21:22:14Z",
+  "updated_at": "2026-12-28T11:05:32Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "d69e36250827b10ae31aa595258a02f5b1dafb45",
-      "short": "d69e3625",
-      "timestamp": "2026-12-27T20:18:51Z",
-      "summary": "mac80211: rtw89: sync upstream OpenWrt 014-021 fixes and align 100-139 patch stack"
+      "id": "d973972d445bdedf74c779cb2061b04c5ce0a09f",
+      "short": "d973972d",
+      "timestamp": "2026-12-28T09:53:06Z",
+      "summary": "taurus: mac80211/rtw89: bump WFO ABI to v4 and add STA TX sequence sync"
     },
     "rtl9617c_packages": {
-      "id": "6ec5d8d6d901330ef11477692407061cfc5562f1",
-      "short": "6ec5d8d6",
-      "timestamp": "2026-12-27T20:04:33Z",
-      "summary": "rtl9617c-wfo: bump to r22 (5G SWQ/PS headroom, VI/VO-only WMM contention & EDCA smoothing)"
+      "id": "1e09500db4202f83b830a56a5c8bfe1bae4b06b0",
+      "short": "1e09500d",
+      "timestamp": "2026-12-28T10:04:12Z",
+      "summary": "luci-app-rtl9617c-qos-v2: bump to r36 (decouple NIC offload from QoS enable & fix WRED VoQ 0/1 escalation)"
     },
     "rtl9617c_toys": {
       "id": "c99f6fc2483d2eeb0ddbe014b9391a733682df81",
@@ -56,7 +56,7 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-27T21:22:14Z",
+  "last_dispatched_at": "2026-12-28T11:05:32Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
@@ -65,18 +65,18 @@
     {
       "key": "rtl9617c_immortalwrt",
       "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "81d6efd4",
-      "to": "d69e3625",
-      "timestamp": "2026-12-27T20:18:51Z",
-      "summary": "mac80211: rtw89: sync upstream OpenWrt 014-021 fixes and align 100-139 patch stack"
+      "from": "d69e3625",
+      "to": "d973972d",
+      "timestamp": "2026-12-28T09:53:06Z",
+      "summary": "taurus: mac80211/rtw89: bump WFO ABI to v4 and add STA TX sequence sync"
     },
     {
       "key": "rtl9617c_packages",
       "label": "crysister/rtl9617c-packages (main)",
-      "from": "20608986",
-      "to": "6ec5d8d6",
-      "timestamp": "2026-12-27T20:04:33Z",
-      "summary": "rtl9617c-wfo: bump to r22 (5G SWQ/PS headroom, VI/VO-only WMM contention & EDCA smoothing)"
+      "from": "6ec5d8d6",
+      "to": "1e09500d",
+      "timestamp": "2026-12-28T10:04:12Z",
+      "summary": "luci-app-rtl9617c-qos-v2: bump to r36 (decouple NIC offload from QoS enable & fix WRED VoQ 0/1 escalation)"
     }
   ]
 }
