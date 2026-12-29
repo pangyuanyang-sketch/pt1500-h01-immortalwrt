@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-29T07:59:49Z",
+  "updated_at": "2026-12-29T12:38:40Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "0f077fdcefbafcc55643fa082b344d0f58f32a64",
-      "short": "0f077fdc",
-      "timestamp": "2026-12-29T07:15:12Z",
-      "summary": "mac80211: rtw89: cancel per-vif wiphy works on L2 SER reset to prevent NULL deref panic"
+      "id": "a7e2a9e4bbd23ba4a4890b132c00c9ac45dc4b16",
+      "short": "a7e2a9e4",
+      "timestamp": "2026-12-29T11:49:53Z",
+      "summary": "hostapd: install FT PTK before authorizing non-WDS STA in handle_assoc_cb"
     },
     "rtl9617c_packages": {
-      "id": "f79a829413809ced4f9b6c587c664f34a05d8818",
-      "short": "f79a8294",
-      "timestamp": "2026-12-29T07:15:04Z",
-      "summary": "rtl9617c-wfo: bump to r24 (fix PE0/PE1 heartbeat sampling & hb_slow false-positive recovery)"
+      "id": "b136438dd78605779d085fcec04ab7b18d468c20",
+      "short": "b136438d",
+      "timestamp": "2026-12-29T11:49:49Z",
+      "summary": "rtl9617c-wfo: bump submodule to r26 (5c6f457)"
     },
     "rtl9617c_toys": {
       "id": "c99f6fc2483d2eeb0ddbe014b9391a733682df81",
@@ -56,7 +56,7 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-29T07:59:49Z",
+  "last_dispatched_at": "2026-12-29T12:38:40Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
@@ -65,26 +65,18 @@
     {
       "key": "rtl9617c_immortalwrt",
       "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "d973972d",
-      "to": "0f077fdc",
-      "timestamp": "2026-12-29T07:15:12Z",
-      "summary": "mac80211: rtw89: cancel per-vif wiphy works on L2 SER reset to prevent NULL deref panic"
+      "from": "0f077fdc",
+      "to": "a7e2a9e4",
+      "timestamp": "2026-12-29T11:49:53Z",
+      "summary": "hostapd: install FT PTK before authorizing non-WDS STA in handle_assoc_cb"
     },
     {
       "key": "rtl9617c_packages",
       "label": "crysister/rtl9617c-packages (main)",
-      "from": "1e09500d",
-      "to": "f79a8294",
-      "timestamp": "2026-12-29T07:15:04Z",
-      "summary": "rtl9617c-wfo: bump to r24 (fix PE0/PE1 heartbeat sampling & hb_slow false-positive recovery)"
-    },
-    {
-      "key": "sing_box",
-      "label": "SagerNet/sing-box (latest/beta release)",
-      "from": "v1.14.11",
-      "to": "v1.15.0-beta.7",
-      "timestamp": "2026-12-28T15:13:58Z",
-      "summary": "1.15.0-beta.7"
+      "from": "f79a8294",
+      "to": "b136438d",
+      "timestamp": "2026-12-29T11:49:49Z",
+      "summary": "rtl9617c-wfo: bump submodule to r26 (5c6f457)"
     }
   ]
 }
