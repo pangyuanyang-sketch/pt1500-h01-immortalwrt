@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-28T13:52:52Z",
+  "updated_at": "2026-12-29T07:59:49Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "d973972d445bdedf74c779cb2061b04c5ce0a09f",
-      "short": "d973972d",
-      "timestamp": "2026-12-28T09:53:06Z",
-      "summary": "taurus: mac80211/rtw89: bump WFO ABI to v4 and add STA TX sequence sync"
+      "id": "0f077fdcefbafcc55643fa082b344d0f58f32a64",
+      "short": "0f077fdc",
+      "timestamp": "2026-12-29T07:15:12Z",
+      "summary": "mac80211: rtw89: cancel per-vif wiphy works on L2 SER reset to prevent NULL deref panic"
     },
     "rtl9617c_packages": {
-      "id": "1e09500db4202f83b830a56a5c8bfe1bae4b06b0",
-      "short": "1e09500d",
-      "timestamp": "2026-12-28T10:04:12Z",
-      "summary": "luci-app-rtl9617c-qos-v2: bump to r36 (decouple NIC offload from QoS enable & fix WRED VoQ 0/1 escalation)"
+      "id": "f79a829413809ced4f9b6c587c664f34a05d8818",
+      "short": "f79a8294",
+      "timestamp": "2026-12-29T07:15:04Z",
+      "summary": "rtl9617c-wfo: bump to r24 (fix PE0/PE1 heartbeat sampling & hb_slow false-positive recovery)"
     },
     "rtl9617c_toys": {
       "id": "c99f6fc2483d2eeb0ddbe014b9391a733682df81",
@@ -26,10 +26,10 @@
       "summary": "fix: keep flags interval/auto-merge only for ip/port sets"
     },
     "sing_box": {
-      "id": "v1.14.11",
-      "short": "v1.14.11",
-      "timestamp": "2026-12-23T10:07:38Z",
-      "summary": "1.14.11"
+      "id": "v1.15.0-beta.7",
+      "short": "v1.15.0-beta.7",
+      "timestamp": "2026-12-28T15:13:58Z",
+      "summary": "1.15.0-beta.7"
     },
     "luci_theme_argon": {
       "id": "v3.2.3",
@@ -56,10 +56,35 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-28T13:52:52Z",
+  "last_dispatched_at": "2026-12-29T07:59:49Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
   ],
-  "last_changes": []
+  "last_changes": [
+    {
+      "key": "rtl9617c_immortalwrt",
+      "label": "crysister/rtl9617c-immortalwrt (master)",
+      "from": "d973972d",
+      "to": "0f077fdc",
+      "timestamp": "2026-12-29T07:15:12Z",
+      "summary": "mac80211: rtw89: cancel per-vif wiphy works on L2 SER reset to prevent NULL deref panic"
+    },
+    {
+      "key": "rtl9617c_packages",
+      "label": "crysister/rtl9617c-packages (main)",
+      "from": "1e09500d",
+      "to": "f79a8294",
+      "timestamp": "2026-12-29T07:15:04Z",
+      "summary": "rtl9617c-wfo: bump to r24 (fix PE0/PE1 heartbeat sampling & hb_slow false-positive recovery)"
+    },
+    {
+      "key": "sing_box",
+      "label": "SagerNet/sing-box (latest/beta release)",
+      "from": "v1.14.11",
+      "to": "v1.15.0-beta.7",
+      "timestamp": "2026-12-28T15:13:58Z",
+      "summary": "1.15.0-beta.7"
+    }
+  ]
 }
