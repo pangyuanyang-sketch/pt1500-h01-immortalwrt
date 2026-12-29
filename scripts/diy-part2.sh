@@ -78,11 +78,14 @@ sync_singbox_upstream() {
   fi
 
   local target_ver="${tag#v}"
+  # APK v3 严禁 PKG_VERSION 中出现连字符 '-'，且预发布后缀必须遵循 _beta7 / _rc1 / _alpha2 格式
+  local apk_ver
+  apk_ver="$(printf '%s' "${target_ver}" | sed -E 's/-(alpha|beta|pre|rc)\.([0-9]+)/_\1\2/g; s/-(alpha|beta|pre|rc)([0-9]*)/_\1\2/g; s/-/_/g')"
   local cur_ver
   cur_ver="$(sed -n 's/^PKG_VERSION:=//p' "${mk}" | head -n1)"
-  echo ">>> [diy-part2] SagerNet/sing-box 目标版本: ${target_ver} (当前 Makefile: ${cur_ver})"
+  echo ">>> [diy-part2] SagerNet/sing-box 目标版本: ${target_ver} (APK PKG_VERSION: ${apk_ver}, 当前 Makefile: ${cur_ver})"
 
-  if [ "${cur_ver}" != "${target_ver}" ]; then
+  if [ "${cur_ver}" != "${apk_ver}" ]; then
     local tar_url="https://codeload.github.com/SagerNet/sing-box/tar.gz/v${target_ver}?"
     local tmp_tar="/tmp/sing-box-${target_ver}.tar.gz"
     echo ">>> [diy-part2] 下载 SagerNet/sing-box v${target_ver} 源码并计算 SHA256..."
@@ -91,10 +94,22 @@ sync_singbox_upstream() {
     target_hash="$(sha256sum "${tmp_tar}" | awk '{print $1}')"
     rm -f "${tmp_tar}"
 
-    echo ">>> [diy-part2] 更新 ${mk}: PKG_VERSION=${target_ver}, PKG_HASH=${target_hash}"
-    sed -i "s|^PKG_VERSION:=.*|PKG_VERSION:=${target_ver}|" "${mk}"
+    echo ">>> [diy-part2] 更新 ${mk}: PKG_VERSION=${apk_ver} (upstream=${target_ver}), PKG_HASH=${target_hash}"
+    sed -i "s|^PKG_VERSION:=.*|PKG_VERSION:=${apk_ver}|" "${mk}"
     sed -i "s|^PKG_RELEASE:=.*|PKG_RELEASE:=1|" "${mk}"
     sed -i "s|^PKG_HASH:=.*|PKG_HASH:=${target_hash}|" "${mk}"
+
+    # 预发布版 PKG_VERSION 与上游 tag 不同时，保留真实源码文件名、解包目录与运行期版本号
+    if [ "${apk_ver}" != "${target_ver}" ]; then
+      sed -i "s|^PKG_SOURCE:=.*|PKG_SOURCE:=\$(PKG_NAME)-${target_ver}.tar.gz|" "${mk}"
+      sed -i "s|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://codeload.github.com/SagerNet/sing-box/tar.gz/v${target_ver}?|" "${mk}"
+      sed -i "s|\$(GO_PKG)/constant.Version=\$(PKG_VERSION)|\$(GO_PKG)/constant.Version=${target_ver}|" "${mk}"
+      if grep -q '^PKG_BUILD_DIR' "${mk}"; then
+        sed -i "s|^PKG_BUILD_DIR[:?]*=.*|PKG_BUILD_DIR=\$(BUILD_DIR)/\$(PKG_NAME)-\$(BUILD_VARIANT)/\$(PKG_NAME)-${target_ver}|" "${mk}"
+      else
+        sed -i "/^PKG_SOURCE_URL:=/a PKG_BUILD_DIR=\$(BUILD_DIR)/\$(PKG_NAME)-\$(BUILD_VARIANT)/\$(PKG_NAME)-${target_ver}" "${mk}"
+      fi
+    fi
   fi
 
   # 默认关闭 full 版强制依赖 Chromium libcronet（NaiveProxy 出站），避免 4 核 Runner 编译耗时暴涨 3-4 小时
@@ -111,8 +126,8 @@ sync_singbox_upstream() {
 
   local final_ver
   final_ver="$(sed -n 's/^PKG_VERSION:=//p' "${mk}" | head -n1)"
-  echo ">>> [diy-part2] 最终将编译 SagerNet/sing-box 版本: ${final_ver}"
-  [ -n "${GITHUB_ENV:-}" ] && echo "SINGBOX_RESOLVED_VERSION=${final_ver}" >> "${GITHUB_ENV}"
+  echo ">>> [diy-part2] 最终将编译 SagerNet/sing-box 版本: ${target_ver} (APK PKG_VERSION=${final_ver})"
+  [ -n "${GITHUB_ENV:-}" ] && echo "SINGBOX_RESOLVED_VERSION=${target_ver}" >> "${GITHUB_ENV}"
 }
 
 sync_argon_upstream() {
