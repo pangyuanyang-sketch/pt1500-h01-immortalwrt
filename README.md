@@ -33,7 +33,7 @@
 | **界面与工具** | `luci-theme-argon`（jerrykuku 最新版，默认关在线壁纸）、`default-settings-chn`、`luci-app-watchcat`、`luci-app-autoreboot`、`luci-app-ttyd`（含 lws 5.1 修复补丁）、`luci-app-upnp`、`ethtool-full`、`iperf3`、`openssh-sftp-server` | 含全套中文语言包、断网守护、定时重启、2.5G 测速与 SFTP 支持 |
 
 > **关于 `sing-box` 版本与 `libcronet`（NaiveProxy）说明**：
-> - **自动追更原作者最新版**：默认同步 `immortalwrt/packages` 主线打包模板，并自动拉取 [SagerNet/sing-box](https://github.com/SagerNet/sing-box/releases) 最新正式版（`singbox_version=latest`）。
+> - **自动追更原作者最新 beta/正式版**：默认同步 `immortalwrt/packages` 主线打包模板，并自动拉取 [SagerNet/sing-box](https://github.com/SagerNet/sing-box/releases) 最新版本（含 beta 测试版，`singbox_version=prerelease`）。
 > - **默认编译 `full` 全协议版（跳过耗时 3–4 小时的 Chromium `libcronet`）**：完整保留 `with_acme`、`with_clash_api`、`with_cloudflared`、`with_dhcp`、`with_gvisor`、`with_openconnect`、`with_openvpn`、`with_quic`、`with_tailscale`、`with_usbip`、`with_utls`、`with_wireguard` 全部 12 项 Go 原生特性，整机编译仅需约 30–45 分钟。
 > - 若确需 NaiveProxy 出站，触发 Actions 时勾选 `singbox_with_naive=true` 即可启用 `libcronet`（构建耗时会显著增加）。
 
@@ -58,7 +58,7 @@
 2. 点击 **Run workflow**，按需确认参数：
    - `lan_ip`：默认 `192.168.1.1`（如打算当纯桥接光猫，可改为 `192.168.100.1` 避免与下游主路由冲突）
    - `hostname`：默认 `PT1500-H01` / `PT1570-H10`
-   - `singbox_version`：默认 `latest`（可选填 `prerelease`、指定版本号如 `1.14.9` 或 `feed`；统一编译 `full` 完整版）
+   - `singbox_version`：默认 `prerelease`（含最新 beta 测试版；也可改为 `latest` 仅追正式版、指定版本号如 `1.15.0-beta.7` 或 `feed`；统一编译 `full` 完整版）
    - `singbox_with_naive`：默认 `false`（关闭耗时 3–4 小时的 Chromium `libcronet`）
    - `enable_iptv`：是否额外编入 `luci-app-rtl9617c-iptv-v2`
    - `ssh_debug`：设为 `true` 时会在 `make defconfig` 后暂停并给出 `tmate` SSH 连接串，供手动执行 `make menuconfig`

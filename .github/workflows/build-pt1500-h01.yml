@@ -14,9 +14,9 @@ on:
         default: 'PT1500-H01'
         type: string
       singbox_version:
-        description: 'SagerNet/sing-box 版本（latest=原作者最新正式版，prerelease=含测试版，或填版本号如 1.14.9，feed=源默认版）'
+        description: 'SagerNet/sing-box 版本（prerelease=最新测试版/正式版，latest=最新正式版，或填版本号如 1.15.0-beta.7，feed=源默认版）'
         required: false
-        default: 'latest'
+        default: 'prerelease'
         type: string
       singbox_with_naive:
         description: 'sing-box 是否启用 NaiveProxy 出站（需源码编译 Chromium libcronet，耗时额外增加 3-4 小时！）'
@@ -182,7 +182,7 @@ jobs:
           REPO_ROOT: ${{ github.workspace }}
           LAN_IP: ${{ inputs.lan_ip || '192.168.1.1' }}
           HOSTNAME: ${{ inputs.hostname || 'PT1500-H01' }}
-          SINGBOX_VERSION: ${{ inputs.singbox_version || 'latest' }}
+          SINGBOX_VERSION: ${{ inputs.singbox_version || 'prerelease' }}
           SINGBOX_WITH_NAIVE: ${{ inputs.singbox_with_naive || 'false' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

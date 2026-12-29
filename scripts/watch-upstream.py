@@ -60,9 +60,10 @@ UPSTREAMS = [
     },
     {
         "key": "sing_box",
-        "label": "SagerNet/sing-box (latest release)",
+        "label": "SagerNet/sing-box (latest/beta release)",
         "type": "release",
         "repo": "SagerNet/sing-box",
+        "include_prerelease": True,
     },
     {
         "key": "luci_theme_argon",
@@ -193,7 +194,15 @@ def fetch_upstream_item(item, token):
         return {"id": sha, "short": sha[:8], "timestamp": ts, "summary": msg}
 
     if kind == "release":
-        _, data = github_request(f"https://api.github.com/repos/{repo}/releases/latest", token)
+        if item.get("include_prerelease"):
+            _, rels = github_request(
+                f"https://api.github.com/repos/{repo}/releases?per_page=1", token
+            )
+            if not rels:
+                raise RuntimeError(f"No releases found for {repo}")
+            data = rels[0]
+        else:
+            _, data = github_request(f"https://api.github.com/repos/{repo}/releases/latest", token)
         tag = data["tag_name"]
         ts = data.get("published_at") or data.get("created_at") or ""
         name = (data.get("name") or tag).strip()
@@ -460,7 +469,7 @@ def main():
 
     dispatch_inputs = {
         "enable_iptv": args.enable_iptv,
-        "singbox_version": "latest",
+        "singbox_version": "prerelease",
         "singbox_with_naive": "false",
         "publish_release": "true",
     }
