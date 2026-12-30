@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-30T07:46:22Z",
+  "updated_at": "2026-12-30T15:56:23Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "a7e2a9e4bbd23ba4a4890b132c00c9ac45dc4b16",
-      "short": "a7e2a9e4",
-      "timestamp": "2026-12-29T11:49:53Z",
-      "summary": "hostapd: install FT PTK before authorizing non-WDS STA in handle_assoc_cb"
+      "id": "7f328c7a21c1712784a4563f8d7f85c1a9b4d66a",
+      "short": "7f328c7a",
+      "timestamp": "2026-12-30T09:20:53Z",
+      "summary": "wifi: fix 2.4G RTL8192XBE signal strength, WFO IoT disconnects, and wifi-scripts defaults"
     },
     "rtl9617c_packages": {
-      "id": "a1414a54300a985cd100879b98c0b82824d9a0fd",
-      "short": "a1414a54",
-      "timestamp": "2026-12-30T07:33:20Z",
-      "summary": "chore(fttr): bump openwrt-fttr (120775b, r9) for complete FTTR master shutdown"
+      "id": "e33158159b6f189f4e433013251ba383bf9537d7",
+      "short": "e3315815",
+      "timestamp": "2026-12-30T09:20:49Z",
+      "summary": "rtl9617c-wfo: bump submodule to r27 (c8ac386)"
     },
     "rtl9617c_toys": {
       "id": "c99f6fc2483d2eeb0ddbe014b9391a733682df81",
@@ -56,19 +56,27 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-30T07:46:22Z",
+  "last_dispatched_at": "2026-12-30T15:56:23Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
   ],
   "last_changes": [
     {
+      "key": "rtl9617c_immortalwrt",
+      "label": "crysister/rtl9617c-immortalwrt (master)",
+      "from": "a7e2a9e4",
+      "to": "7f328c7a",
+      "timestamp": "2026-12-30T09:20:53Z",
+      "summary": "wifi: fix 2.4G RTL8192XBE signal strength, WFO IoT disconnects, and wifi-scripts defaults"
+    },
+    {
       "key": "rtl9617c_packages",
       "label": "crysister/rtl9617c-packages (main)",
-      "from": "b136438d",
-      "to": "a1414a54",
-      "timestamp": "2026-12-30T07:33:20Z",
-      "summary": "chore(fttr): bump openwrt-fttr (120775b, r9) for complete FTTR master shutdown"
+      "from": "a1414a54",
+      "to": "e3315815",
+      "timestamp": "2026-12-30T09:20:49Z",
+      "summary": "rtl9617c-wfo: bump submodule to r27 (c8ac386)"
     }
   ]
 }
