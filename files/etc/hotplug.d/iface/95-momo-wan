@@ -1,0 +1,26 @@
+#!/bin/sh
+
+[ "$ACTION" = "ifup" ] || exit 0
+[ "$INTERFACE" = "wan" ] || exit 0
+[ -x /etc/init.d/momo ] || exit 0
+
+enabled="$(uci -q get momo.config.enabled)"
+[ "$enabled" = "1" ] || exit 0
+
+# Already running: do not disturb existing connections.
+pidof sing-box >/dev/null 2>&1 && exit 0
+
+LOCK_DIR="/var/lock/momo-wan-hotplug.lock"
+mkdir -p /var/lock 2>/dev/null || true
+if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+	exit 0
+fi
+
+(
+	trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
+	sleep 2
+	pidof sing-box >/dev/null 2>&1 && exit 0
+	[ "$(uci -q get momo.config.enabled)" = "1" ] || exit 0
+	logger -t momo-hotplug "WAN is up and sing-box is not running; restarting momo"
+	/etc/init.d/momo restart >/dev/null 2>&1
+) &
