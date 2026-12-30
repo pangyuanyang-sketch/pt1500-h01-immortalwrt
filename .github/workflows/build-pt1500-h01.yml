@@ -241,6 +241,8 @@ jobs:
             "CONFIG_PACKAGE_kmod-nfnetlink-queue=y"
             "CONFIG_PACKAGE_zerotier=y"
             "CONFIG_PACKAGE_luci-app-zerotier=y"
+            "CONFIG_PACKAGE_tailscale=y"
+            "CONFIG_PACKAGE_luci-app-tailscale-community=y"
             "CONFIG_PACKAGE_kmod-tcp-bbr=y"
             "CONFIG_PACKAGE_luci-app-watchcat=y"
             "CONFIG_PACKAGE_luci-app-autoreboot=y"
