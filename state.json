@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-30T15:56:23Z",
+  "updated_at": "2026-12-31T07:49:34Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
-      "id": "7f328c7a21c1712784a4563f8d7f85c1a9b4d66a",
-      "short": "7f328c7a",
-      "timestamp": "2026-12-30T09:20:53Z",
-      "summary": "wifi: fix 2.4G RTL8192XBE signal strength, WFO IoT disconnects, and wifi-scripts defaults"
+      "id": "0d78d9f6bc34356bd9387fb9bc8a23845d0d7b03",
+      "short": "0d78d9f6",
+      "timestamp": "2026-12-30T16:23:08Z",
+      "summary": "ci: fix MosDNS feeds package collision and add FTTR/MosDNS defconfig guards"
     },
     "rtl9617c_packages": {
-      "id": "e33158159b6f189f4e433013251ba383bf9537d7",
-      "short": "e3315815",
-      "timestamp": "2026-12-30T09:20:49Z",
-      "summary": "rtl9617c-wfo: bump submodule to r27 (c8ac386)"
+      "id": "9ddb1c06073b538b9a11f696840e1b675aa3b03f",
+      "short": "9ddb1c06",
+      "timestamp": "2026-12-30T16:22:41Z",
+      "summary": "openwrt-fttr: bump submodule to 220f974 (USE_RUST_TOOLCHAIN support)"
     },
     "rtl9617c_toys": {
       "id": "c99f6fc2483d2eeb0ddbe014b9391a733682df81",
@@ -56,7 +56,7 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-30T15:56:23Z",
+  "last_dispatched_at": "2026-12-31T07:49:34Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
@@ -65,18 +65,18 @@
     {
       "key": "rtl9617c_immortalwrt",
       "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "a7e2a9e4",
-      "to": "7f328c7a",
-      "timestamp": "2026-12-30T09:20:53Z",
-      "summary": "wifi: fix 2.4G RTL8192XBE signal strength, WFO IoT disconnects, and wifi-scripts defaults"
+      "from": "7f328c7a",
+      "to": "0d78d9f6",
+      "timestamp": "2026-12-30T16:23:08Z",
+      "summary": "ci: fix MosDNS feeds package collision and add FTTR/MosDNS defconfig guards"
     },
     {
       "key": "rtl9617c_packages",
       "label": "crysister/rtl9617c-packages (main)",
-      "from": "a1414a54",
-      "to": "e3315815",
-      "timestamp": "2026-12-30T09:20:49Z",
-      "summary": "rtl9617c-wfo: bump submodule to r27 (c8ac386)"
+      "from": "e3315815",
+      "to": "9ddb1c06",
+      "timestamp": "2026-12-30T16:22:41Z",
+      "summary": "openwrt-fttr: bump submodule to 220f974 (USE_RUST_TOOLCHAIN support)"
     }
   ]
 }
