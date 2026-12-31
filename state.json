@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T07:49:34Z",
+  "updated_at": "2026-12-31T16:12:44Z",
   "upstreams": {
     "rtl9617c_immortalwrt": {
       "id": "0d78d9f6bc34356bd9387fb9bc8a23845d0d7b03",
@@ -26,10 +26,10 @@
       "summary": "fix: keep flags interval/auto-merge only for ip/port sets"
     },
     "sing_box": {
-      "id": "v1.15.0-beta.7",
-      "short": "v1.15.0-beta.7",
-      "timestamp": "2026-12-28T15:13:58Z",
-      "summary": "1.15.0-beta.7"
+      "id": "v1.15.0-beta.8",
+      "short": "v1.15.0-beta.8",
+      "timestamp": "2026-12-31T11:16:02Z",
+      "summary": "1.15.0-beta.8"
     },
     "luci_theme_argon": {
       "id": "v3.2.3",
@@ -56,27 +56,19 @@
       "summary": "luci-app-unishare: fix NPE on save if path='/'"
     }
   },
-  "last_dispatched_at": "2026-12-31T07:49:34Z",
+  "last_dispatched_at": "2026-12-31T16:12:44Z",
   "last_dispatched_workflows": [
     "build-pt1570-h10.yml",
     "build-pt1500-h01.yml"
   ],
   "last_changes": [
     {
-      "key": "rtl9617c_immortalwrt",
-      "label": "crysister/rtl9617c-immortalwrt (master)",
-      "from": "7f328c7a",
-      "to": "0d78d9f6",
-      "timestamp": "2026-12-30T16:23:08Z",
-      "summary": "ci: fix MosDNS feeds package collision and add FTTR/MosDNS defconfig guards"
-    },
-    {
-      "key": "rtl9617c_packages",
-      "label": "crysister/rtl9617c-packages (main)",
-      "from": "e3315815",
-      "to": "9ddb1c06",
-      "timestamp": "2026-12-30T16:22:41Z",
-      "summary": "openwrt-fttr: bump submodule to 220f974 (USE_RUST_TOOLCHAIN support)"
+      "key": "sing_box",
+      "label": "SagerNet/sing-box (latest/beta release)",
+      "from": "v1.15.0-beta.7",
+      "to": "v1.15.0-beta.8",
+      "timestamp": "2026-12-31T11:16:02Z",
+      "summary": "1.15.0-beta.8"
     }
   ]
 }
