@@ -40,9 +40,9 @@
 ## 自动追更与手动触发云编译
 
 ### 自动巡检追更（默认开启）
-- **Watch Upstream & Auto Build** 工作流在北京时间 **09:00–01:59**（`cron: '7,37 1-17 * * *'` UTC）每小时第 `07`、`37` 分钟错峰自动调用 `scripts/watch-upstream.py`；**02:00–08:59 为夜间静默时段**，期间所有上游更新统一顺延至 **09:00 后** 合并触发一次编译。对比以下上游仓的最新提交/正式版与 `upstream-state` 分支记录的基线：
+- **Watch Upstream & Auto Build** 工作流在北京时间 **09:07、13:07、17:07、21:07、01:07**（`cron: '7 1,5,9,13,17 * * *'` UTC）每 4 小时错峰自动调用 `scripts/watch-upstream.py`；**02:00–08:59 为夜间静默时段**，期间所有上游更新统一顺延至 **09:00 后** 合并触发一次编译。对比以下上游仓的最新提交/正式版与 `upstream-state` 分支记录的基线：
   - `crysister/rtl9617c-immortalwrt` (`master`)、`crysister/rtl9617c-packages` (`main`)、`crysister/rtl9617c-toys` (`main`)
-  - `nikkinikki-org/OpenWrt-momo` (`main`)、`SagerNet/sing-box`（最新正式版）、`jerrykuku/luci-theme-argon`（最新正式版）
+  - `nikkinikki-org/OpenWrt-momo` (`main`)、`SagerNet/sing-box`（最新 beta/正式版）、`jerrykuku/luci-theme-argon`（最新正式版）
   - `linkease/nas-packages`（`unishare` / `webdav2` 路径）与 `linkease/nas-packages-luci`（`luci-app-unishare` 路径）
 - 任一上游更新后，若当前无编译任务在运行且距离最新提交已过 **10 分钟防抖静默期**（手动点击 `Run workflow` 时默认 0 分钟静默，有更新即刻开编），即自动同时发起 **PT1570-H10 CU** 与 **PT1500-H01** 编译（默认带 `enable_iptv=true`）。
 - 每次编译发布 GitHub Release 时，自动调用 `scripts/generate-release-notes.py` 对比上一版同机型 Release，在 Release 说明顶部输出 **升级建议、对本机型生效的更新收益分类、关键组件版本变化表** 及可折叠的上游提交明细。
